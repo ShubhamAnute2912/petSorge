@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:superx/View/notificationScreen.dart';
 import 'package:superx/View/petParentDashboard.dart';
+import 'package:superx/View/petTrainerDetailScreen.dart';
 class TrainerApp extends StatelessWidget {
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color secondaryColor = Color(0xFFDAB49D);
@@ -250,7 +251,7 @@ class _TrainerHomeScreenState extends State<TrainerHomeScreen> {
 
             decoration: BoxDecoration(
 
-              color: primaryColor.withOpacity(0.9),
+              color: primaryColor,
 
               borderRadius: BorderRadius.circular(12),
 
@@ -386,18 +387,20 @@ class _TrainerHomeScreenState extends State<TrainerHomeScreen> {
 
                 final trainer = trainers[index];
 
-                return _trainerCard(
-
-                  name: trainer['name'],
-
-                  specialty: trainer['specialty'],
-
-                  rating: trainer['rating'],
-
-                  distance: trainer['distance'],
-
-                  image: trainer['image'],
-
+                return 
+                   _trainerCard(
+                  
+                    name: trainer['name'],
+                  
+                    specialty: trainer['specialty'],
+                  
+                    rating: trainer['rating'],
+                  
+                    distance: trainer['distance'],
+                  
+                    image: trainer['image'],
+                  
+                  
                 );
 
               },
@@ -470,7 +473,9 @@ class _TrainerHomeScreenState extends State<TrainerHomeScreen> {
 
     return GestureDetector(
 
-      onTap: () => _onTrainerTap(name),
+      onTap: () {
+        Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerDetailScreen();}));
+      },
 
       child: Card(
 

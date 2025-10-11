@@ -4,8 +4,10 @@ import 'package:superx/View/doctorDetailScree.dart';
 void main() => runApp(Doctorview());
 
 class Doctorview extends StatelessWidget {
-  static const Color primaryColor = Color(0xFFF7B267); // Warm Apricot
+  static const Color primaryColor = Color(0xFFF7B267);
+  static const Color secondaryColor = Color(0xFFDAB49D);
   static const Color backgroundColor = Color(0xFFFFF8F0);
+  static const Color textColor = Color(0xFF3A3A3A);
 
   const Doctorview({super.key}); // Soft background
 
@@ -95,7 +97,7 @@ class _MultiDoctor extends State<Multi_Doctor> {
             _selectedIndex = index;
           });
         },
-        selectedItemColor: primaryColor,
+        selectedItemColor: secondaryColor,
         unselectedItemColor: Colors.grey,
         items: const [
           BottomNavigationBarItem(
@@ -125,7 +127,7 @@ class _MultiDoctor extends State<Multi_Doctor> {
               // Location
               Row(
                 children: [
-                  Icon(Icons.location_on, color: primaryColor),
+                  Icon(Icons.location_on, color: secondaryColor),
                   SizedBox(width: 8),
                   Text("London, UK", style: TextStyle(fontSize: 16, color: textColor)),
                 ],
@@ -137,7 +139,7 @@ class _MultiDoctor extends State<Multi_Doctor> {
               Container(
                 padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.8),
+                  color: secondaryColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -184,7 +186,7 @@ class _MultiDoctor extends State<Multi_Doctor> {
                   Text("Our Services", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
                   GestureDetector(
                     onTap: () => print("See All Services clicked"),
-                    child: Text("See All", style: TextStyle(color: primaryColor)),
+                    child: Text("See All", style: TextStyle(color: secondaryColor)),
                   ),
                 ],
               ),
@@ -273,7 +275,7 @@ class _MultiDoctor extends State<Multi_Doctor> {
               SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(Icons.star, color: primaryColor, size: 16),
+                  Icon(Icons.star, color: secondaryColor, size: 16),
                   SizedBox(width: 4),
                   Text("$rating", style: TextStyle(color: textColor)),
                   SizedBox(width: 16),
@@ -300,7 +302,7 @@ class ServiceDetailPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(serviceName),
-        backgroundColor: _MultiDoctor.primaryColor,
+        backgroundColor: _MultiDoctor.secondaryColor,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
