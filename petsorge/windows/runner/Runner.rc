@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "petsorge" "\0"
+            VALUE "FileDescription", "superx" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "petsorge" "\0"
+            VALUE "InternalName", "superx" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "petsorge.exe" "\0"
-            VALUE "ProductName", "petsorge" "\0"
+            VALUE "OriginalFilename", "superx.exe" "\0"
+            VALUE "ProductName", "superx" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

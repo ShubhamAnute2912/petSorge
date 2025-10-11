@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:superx/View/AcoomodatorListView.dart';
+import 'package:superx/View/PetParentProfilePage.dart';
 import 'package:superx/View/doctorview.dart';
 import 'package:superx/View/notificationScreen.dart';
 import 'package:superx/View/trainerview.dart';
@@ -32,6 +33,7 @@ class _PetParentHomeScreenState extends State<PetParentHomeScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text(
           "Welcome to PetSorge 🐾",
           style: TextStyle(
@@ -193,7 +195,7 @@ class _PetParentHomeScreenState extends State<PetParentHomeScreen> {
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
+            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
             label: 'Profile',
           ),
         ],

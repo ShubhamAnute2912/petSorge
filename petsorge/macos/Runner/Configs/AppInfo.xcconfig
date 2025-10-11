@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = petsorge
+PRODUCT_NAME = superx
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.petsorge
+PRODUCT_BUNDLE_IDENTIFIER = com.example.superx
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.

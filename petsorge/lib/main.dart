@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:superx/View/AccommodatorHomeScreen.dart';
 import 'package:superx/View/AcoomodatorListView.dart';
 import 'package:superx/View/DoctorHomeScreen.dart';
+import 'package:superx/View/PetParentProfilePage.dart';
 import 'package:superx/View/SplashScreen.dart';
 import 'package:superx/View/TrainerHomeScreen.dart';
+import 'package:superx/View/petParentDashboard.dart';
 import 'package:superx/View/trainerview.dart';
 
 
