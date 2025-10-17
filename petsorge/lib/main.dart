@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:superx/View/AccommodatorHomeScreen.dart';
-import 'package:superx/View/AcoomodatorListView.dart';
-import 'package:superx/View/DoctorHomeScreen.dart';
-import 'package:superx/View/PetParentProfilePage.dart';
-import 'package:superx/View/SplashScreen.dart';
-import 'package:superx/View/TrainerHomeScreen.dart';
-import 'package:superx/View/petParentDashboard.dart';
-import 'package:superx/View/trainerview.dart';
+import 'package:superx/View/AccommodatorHomeScreen_View.dart';
+import 'package:superx/View/AcoomodatorListView_View.dart';
+import 'package:superx/View/DoctorHomeScreen_View.dart';
+import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/SplashScreen_View.dart';
+import 'package:superx/View/TrainerHomeScreen_View.dart';
+import 'package:superx/View/petParentDashboard_View.dart';
+import 'package:superx/View/trainerview_View.dart';
 
 
 void main() {
@@ -20,7 +20,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: SplashScreen(),
+      home:SplashScreen(),
     );
   }
 }

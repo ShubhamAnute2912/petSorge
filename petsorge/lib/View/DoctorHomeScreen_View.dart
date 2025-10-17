@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../Controller/DoctorHomeScreen_Controller.dart';
+import 'package:superx/View/notificationScreen_View.dart';
+
+class DoctorHomeScreen extends StatelessWidget {
+  const DoctorHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => DoctorHomeController(),
+      child: Consumer<DoctorHomeController>(
+        builder: (context, controller, _) {
+          return Scaffold(
+            backgroundColor: DoctorHomeController.backgroundColor,
+            appBar: AppBar(
+              title: const Text(
+                "Doctor Dashboard 🩺",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                  color: DoctorHomeController.textColor,
+                ),
+              ),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+            ),
+
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Banner
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color:
+                          DoctorHomeController.primaryColor.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            "Welcome, Dr. Smith 👋\nManage your appointments efficiently.",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: DoctorHomeController.textColor,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.local_hospital,
+                            size: 50,
+                            color: DoctorHomeController.secondaryColor),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Today's Appointments
+                  const Text(
+                    "Today's Appointments",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: DoctorHomeController.textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Appointments from controller
+                  ...controller.appointments.map((appointment) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _appointmentCard(
+                        appointment.petName,
+                        appointment.reason,
+                        appointment.time,
+                      ),
+                    );
+                  }),
+
+                  const SizedBox(height: 25),
+
+                  // Quick Actions
+                  const Text(
+                    "Quick Actions",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: DoctorHomeController.textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _quickActionCard("My Schedule", Icons.calendar_month),
+                      _quickActionCard("Availability", Icons.access_time_filled),
+                      _quickActionCard("Chat", Icons.chat_bubble_outline),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            bottomNavigationBar: BottomNavigationBar(
+              currentIndex: controller.selectedIndex,
+              selectedItemColor: DoctorHomeController.primaryColor,
+              unselectedItemColor: Colors.grey,
+              onTap: controller.onBottomNavTap,
+              items: [
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.home_filled), label: 'Home'),
+                BottomNavigationBarItem(
+                  icon: IconButton(
+                    icon: const Icon(Icons.notifications_rounded),
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) => const NotificationScreen(
+                              userType: 'doctor')));
+                    },
+                  ),
+                  label: 'Notifications',
+                ),
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.person), label: 'Profile'),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // -------------------------------
+  // Helper Widgets
+  // -------------------------------
+
+  Widget _appointmentCard(String pet, String reason, String time) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            "$pet\n$reason",
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: DoctorHomeController.textColor,
+            ),
+          ),
+          Text(
+            time,
+            style: const TextStyle(
+              color: DoctorHomeController.secondaryColor,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickActionCard(String title, IconData icon) {
+    return Container(
+      width: 100,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFEBD2),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          Icon(icon,
+              color: DoctorHomeController.secondaryColor, size: 28),
+          const SizedBox(height: 8),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13)),
+        ],
+      ),
+    );
+  }
+}
