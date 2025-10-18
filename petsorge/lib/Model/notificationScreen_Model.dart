@@ -6,7 +6,7 @@ class NotificationModel {
   final Color color;
   final String message;
   final String time;
-
+  
   NotificationModel({
     required this.type,
     required this.icon,
