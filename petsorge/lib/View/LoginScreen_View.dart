@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:superx/View/SignUpScreen_Part1_View.dart';
 import '../Controller/LoginScreen_Controller.dart';
 
 class PetSorgeLoginPage extends StatefulWidget {
@@ -186,7 +187,7 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        //const SizedBox(height: 10),
 
                         /// 🧾 Forgot Password
                         Center(
@@ -198,6 +199,13 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
                             ),
                           ),
                         ),
+
+                        Center(
+                          child: GestureDetector(
+                            child: Text("Don't have an account? Sign Up",style: TextStyle(color: Colors.white),),
+                            onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context)=>SignUpPart1View()));},),
+                        ),
+
                       ],
                     ),
                   ),

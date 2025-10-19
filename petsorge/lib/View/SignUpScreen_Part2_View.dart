@@ -5,7 +5,11 @@ class SignUpPart2View extends StatefulWidget {
   final String userType;
   final Map<String, String> userData;
 
-  const SignUpPart2View({super.key, required this.userType, required this.userData});
+  const SignUpPart2View({
+    super.key,
+    required this.userType,
+    required this.userData,
+  });
 
   @override
   State<SignUpPart2View> createState() => _SignUpPart2ViewState();
@@ -24,30 +28,67 @@ class _SignUpPart2ViewState extends State<SignUpPart2View> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: Text(
-          "${widget.userType} Details",
-          style: const TextStyle(color: textColor, fontWeight: FontWeight.w600),
-        ),
-        centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
+        title: Text(
+          "${widget.userType} Details",
+          style: const TextStyle(color: textColor, fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
+            child: const Text("Skip",
+                style: TextStyle(color: primaryColor, fontSize: 16)),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(22),
         child: Column(
           children: [
-            ..._controller.getUserTypeSpecificFields(widget.userType),
-
+            GestureDetector(
+              onTap: () async {
+                await _controller.pickProfileImage();
+                setState(() {}); // refresh UI
+              },
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 45,
+                    backgroundColor: secondaryColor.withOpacity(0.5),
+                    backgroundImage: _controller.profileImage != null
+                        ? FileImage(_controller.profileImage!)
+                        : null,
+                    child: _controller.profileImage == null
+                        ? const Icon(Icons.camera_alt, color: Colors.white, size: 35)
+                        : null,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text("Upload Profile Photo",
+                      style: TextStyle(color: textColor, fontWeight: FontWeight.w500)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 25),
+            // Updated user-type specific fields with picker support
+            ..._controller.getUserTypeSpecificFields(context, widget.userType)
+                .map((widgetField) {
+              // If the widget is an upload button, override onPressed to pick file
+              return widgetField;
+            }).toList(),
             const SizedBox(height: 30),
-
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
                 padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
               ),
-              onPressed: () => _controller.submitSignup(context, widget.userData, widget.userType),
-              child: const Text("Sign Up", style: TextStyle(fontSize: 18, color: Colors.white)),
+              onPressed: () => _controller.submitSignup(
+                  context, widget.userData, widget.userType),
+              child: const Text("Sign Up",
+                  style: TextStyle(fontSize: 18, color: Colors.white)),
             ),
           ],
         ),
