@@ -1,0 +1,321 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:superx/View/LoginScreen_View.dart';
+
+class TrainersignupView extends StatefulWidget {
+  const TrainersignupView({super.key});
+
+  @override
+  State<TrainersignupView> createState() => _TrainersignupViewState();
+}
+
+class _TrainersignupViewState extends State<TrainersignupView>
+    with TickerProviderStateMixin {
+  static const Color primaryColor = Color(0xFFF7B267);
+  static const Color secondaryColor = Color(0xFFDAB49D);
+  static const Color backgroundColor = Color(0xFFFFF8F0);
+  static const Color textColor = Color(0xFF3A3A3A);
+  static const Color buttonColor = Color.fromARGB(255, 174, 136, 95);
+
+  // 🔹 Controllers
+  TextEditingController expertiseAreaController = TextEditingController();
+  TextEditingController experienceController = TextEditingController();
+  TextEditingController trainingStyleController = TextEditingController();
+  TextEditingController priceController = TextEditingController();
+
+  // 🔹 File variables
+  File? trainingCertificate;
+  File? profileImage;
+
+  // 🔹 Progress + state flags
+  double progressValue = 0.0;
+  bool allFieldsFilled = false;
+  bool isSubmitting = false;
+  bool fileUploaded = false;
+
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    expertiseAreaController.addListener(updateProgress);
+    experienceController.addListener(updateProgress);
+    trainingStyleController.addListener(updateProgress);
+    priceController.addListener(updateProgress);
+  }
+
+  void updateProgress() {
+    int filled = 0;
+    if (expertiseAreaController.text.isNotEmpty) filled++;
+    if (experienceController.text.isNotEmpty) filled++;
+    if (trainingStyleController.text.isNotEmpty) filled++;
+    if (priceController.text.isNotEmpty) filled++;
+    if (trainingCertificate != null) filled++;
+
+    double newProgress = filled / 5.0;
+    setState(() {
+      progressValue = newProgress;
+      allFieldsFilled = newProgress == 1.0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          "Hello, Trainer",
+          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (context) => PetSorgeLoginPage()),
+              (route) => false,
+            ),
+            child: const Text(
+              "Skip",
+              style: TextStyle(color: primaryColor, fontSize: 16),
+            ),
+          ),
+        ],
+      ),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 🔹 Progress bar
+            LinearProgressIndicator(
+              value: progressValue,
+              backgroundColor: Colors.grey[300],
+              color: primaryColor,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(10),
+            ).animate().fadeIn(duration: 400.ms),
+
+            const SizedBox(height: 25),
+
+            // 🔹 Profile picture
+            Center(
+              child: GestureDetector(
+                onTap: () async {
+                  await pickProfileImage();
+                  updateProgress();
+                },
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 45,
+                      backgroundColor: secondaryColor.withOpacity(0.5),
+                      backgroundImage:
+                          profileImage != null ? FileImage(profileImage!) : null,
+                      child: profileImage == null
+                          ? const Icon(Icons.camera_alt,
+                              color: Colors.white, size: 35)
+                          : null,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      "Upload Profile Photo",
+                      style: TextStyle(
+                          color: textColor, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // 🔹 Expertise Area
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: expertiseAreaController,
+                decoration: InputDecoration(
+                  labelText: "Enter Expertise Area",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+
+            // 🔹 Years of Experience
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: experienceController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: "Enter Years of Experience",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+
+            // 🔹 Training Style
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: trainingStyleController,
+                decoration: InputDecoration(
+                  labelText: "Enter Training Style",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                    
+                  ),
+                ),
+              ),
+            ),
+
+            // 🔹 Price per Session
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: priceController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: "Enter Price per Session (₹)",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // 🔹 Upload Certification Button
+            ElevatedButton.icon(
+              onPressed: () async {
+                await pickTrainingCertificate();
+                if (trainingCertificate != null) {
+                  setState(() => fileUploaded = true);
+                  updateProgress();
+                  Future.delayed(const Duration(seconds: 1), () {
+                    setState(() => fileUploaded = false);
+                  });
+                }
+              },
+              icon: fileUploaded
+                  ? const Icon(Icons.check_circle, color: Colors.white)
+                      .animate()
+                      .scale()
+                      .then(delay: 300.ms)
+                      .fadeOut()
+                  : const Icon(Icons.upload_file),
+              label: Text(
+                  fileUploaded ? "Uploaded!" : "Upload Training Certification"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // 🔹 Submit Button with animation
+            Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 600),
+                transitionBuilder: (child, animation) =>
+                    ScaleTransition(scale: animation, child: child),
+                child: isSubmitting
+                    ? Container(
+                        key: const ValueKey("loading"),
+                        height: 55,
+                        width: 55,
+                        decoration: const BoxDecoration(
+                          color: buttonColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.check, color: Colors.white)
+                            .animate()
+                            .scale(duration: 600.ms),
+                      )
+                    : ElevatedButton(
+                        key: const ValueKey("submit"),
+                        onPressed: allFieldsFilled ? handleSubmit : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: buttonColor,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 55),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15)),
+                        ),
+                        child: const Text("Sign Up"),
+                      ),
+              ),
+            ),
+          ],
+        ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.2, end: 0),
+      ),
+    );
+  }
+
+  // 🔹 Pick Profile Image
+  Future<void> pickProfileImage() async {
+    try {
+      final XFile? pickedFile =
+          await _picker.pickImage(source: ImageSource.gallery);
+      if (pickedFile != null) {
+        profileImage = File(pickedFile.path);
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint("Error picking profile image: $e");
+    }
+  }
+
+  // 🔹 Pick Training Certificate Image
+  Future<void> pickTrainingCertificate() async {
+    try {
+      final XFile? pickedFile =
+      await _picker.pickImage(source: ImageSource.gallery);
+      if(pickedFile!= null){
+        trainingCertificate = File(pickedFile.path);
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint("Error picking training certificate: $e");
+    }
+  }
+
+  // 🔹 Handle Submit
+  void handleSubmit() async {
+    setState(() => isSubmitting = true);
+    await Future.delayed(1.seconds);
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
+      );
+    }
+  }
+}

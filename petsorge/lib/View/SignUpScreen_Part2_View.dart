@@ -76,7 +76,7 @@ class _SignUpPart2ViewState extends State<SignUpPart2View> {
                 .map((widgetField) {
               // If the widget is an upload button, override onPressed to pick file
               return widgetField;
-            }).toList(),
+            }),
             const SizedBox(height: 30),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -85,8 +85,9 @@ class _SignUpPart2ViewState extends State<SignUpPart2View> {
                     borderRadius: BorderRadius.circular(15)),
                 padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
               ),
-              onPressed: () => _controller.submitSignup(
-                  context, widget.userData, widget.userType),
+              onPressed: () {
+                //singup code to be written
+              },
               child: const Text("Sign Up",
                   style: TextStyle(fontSize: 18, color: Colors.white)),
             ),

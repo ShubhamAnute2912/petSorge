@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:superx/View/AccommodatorSignUp_View.dart';
+import 'package:superx/View/DoctorSignUp_View.dart';
+import 'package:superx/View/PetParentSignUp_View.dart';
+import 'package:superx/View/TrainerSignUp_View.dart';
 import '../Controller/SignUpScreen_Controller.dart';
 import 'SignUpScreen_Part2_View.dart';
 
@@ -17,10 +21,22 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color textColor = Color(0xFF3A3A3A);
 
+  TextEditingController nameController = TextEditingController();
+  TextEditingController userNameController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  TextEditingController confirmPasswordController = TextEditingController();
+  TextEditingController addressController = TextEditingController();
+  TextEditingController cityController = TextEditingController();
+  TextEditingController stateController =TextEditingController();
+  TextEditingController userTypeController = TextEditingController();
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: const Text(
           "Create Your Account",
@@ -31,40 +47,175 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
         elevation: 0,
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTextField("Full Name", Icons.person, _controller.nameController),
-            const SizedBox(height: 18),
-            _buildTextField("Username", Icons.account_circle, _controller.usernameController),
-            const SizedBox(height: 18),
-            _buildTextField("City", Icons.location_city, _controller.cityController),
-            const SizedBox(height: 18),
-            _buildTextField("State", Icons.map_outlined, _controller.stateController),
-            const SizedBox(height: 18),
 
-            const Text(
-              "Select User Type",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: textColor),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: nameController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: "Enter Name",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            // Padding(
+            //   padding: const EdgeInsets.only(bottom: 18),
+            //   child: TextFormField(
+            //     controller: userNameController,
+            //     keyboardType: TextInputType.text,
+            //     decoration: InputDecoration(
+            //       labelText: "Enter Username",
+            //       filled: true,
+            //       fillColor: const Color(0xFFFFF1E0),
+            //       border: OutlineInputBorder(
+            //         borderRadius: BorderRadius.circular(15),
+            //         borderSide: BorderSide.none,
+            //       ),
+            //     ),
+            //   ),
+            // ),
+            // const SizedBox(height: 10),
+
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: emailController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: "Enter emailId",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: passwordController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: "Enter Password",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: confirmPasswordController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: "Confirm Password",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: addressController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: "Enter Address",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 8),
+
+            DropdownButtonHideUnderline(
+              child: DropdownButtonFormField<String>(
+                isExpanded: true,
+                decoration: InputDecoration(
+                  filled: true,
+                  labelText: "Select State",
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+                ),
+                value: _controller.selectedState,
+                items: _controller.statesIndia.map((type) => DropdownMenuItem(value: type, child: Text(type))).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _controller.selectedState = value!;
+                    stateController.text = value;
+                  });
+                },
+                icon: const Icon(Icons.arrow_drop_down_rounded, color: secondaryColor),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: TextFormField(
+                controller: cityController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: "Enter City",
+                  filled: true,
+                  fillColor: const Color(0xFFFFF1E0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),            
 
             DropdownButtonFormField<String>(
               decoration: InputDecoration(
                 filled: true,
+                labelText: "Select UserType",
                 fillColor: const Color(0xFFFFF1E0),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
               ),
               value: _controller.selectedUserType,
-              items: _controller.userTypes
-                  .map((type) => DropdownMenuItem(value: type, child: Text(type)))
-                  .toList(),
+              items: _controller.userTypes.map((type) => DropdownMenuItem(value: type, child: Text(type))).toList(),
               onChanged: (value) => setState(() => _controller.selectedUserType = value),
               icon: const Icon(Icons.arrow_drop_down_rounded, color: secondaryColor),
             ),
 
-            const SizedBox(height: 35),
+            const SizedBox(height: 25),
 
             Center(
               child: ElevatedButton(
@@ -73,18 +224,26 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                   padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
                 ),
-                onPressed: () {
-                  if (_controller.isPart1Valid(context)) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => SignUpPart2View(
-                          userType: _controller.selectedUserType!,
-                          userData: _controller.getPart1Data(),
-                        ),
-                      ),
-                    );
-                  }
+                onPressed:(){
+
+                    if(_controller.selectedUserType == "Pet Doctor"){                      
+                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorsignupView();}),(value)=>false);
+                    }else if(_controller.selectedUserType == "Accommodator"){
+                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return AccommodatorsignupView();}),(value)=>false);
+                    }else if(_controller.selectedUserType == "Trainer"){
+                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return TrainersignupView();}),(value)=>false);
+                    }else{
+                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetparentsignupView();}),(value)=>false);
+                    }
+                    // Navigator.push(
+                    //   context,
+                    //   MaterialPageRoute(
+                    //     builder: (_) => SignUpPart2View(
+                    //       userType: _controller.selectedUserType!,
+                    //       userData: _controller.getPart1Data(),
+                    //     ),
+                    //   ),
+                    // );                  
                 },
                 child: const Text(
                   "Next",
@@ -94,20 +253,6 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTextField(String label, IconData icon, TextEditingController controller) {
-    return TextField(
-      controller: controller,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: secondaryColor),
-        labelText: label,
-        labelStyle: const TextStyle(color: textColor),
-        filled: true,
-        fillColor: const Color(0xFFFFF1E0),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
       ),
     );
   }

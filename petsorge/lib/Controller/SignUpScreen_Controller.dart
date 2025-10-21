@@ -12,7 +12,44 @@ class SignUpController {
 
   // 🔹 User Type Selection
   final List<String> userTypes = ["Pet Parent", "Accommodator", "Pet Doctor", "Trainer"];
+  final List<String> statesIndia = ["Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chhattisgarh",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+  "Andaman and Nicobar Islands",
+  "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Jammu and Kashmir",
+  "Ladakh",
+  "Lakshadweep",
+  "Puducherry"];
   String? selectedUserType;
+  String? selectedState;
 
   // 🔹 Profile Photo
   File? profileImage;
@@ -163,12 +200,14 @@ class SignUpController {
           ),
         ),
         value: selectedValue,
-        items: yesNoOptions
-            .map((val) => DropdownMenuItem(value: val, child: Text(val)))
-            .toList(),
+        items: yesNoOptions.map((val) => DropdownMenuItem(value: val, child: Text(val))).toList(),
         onChanged: onChanged,
       ),
     );
+  }
+
+  void submitSignup(){
+    return;
   }
 
   // 🔒 Password Field
@@ -218,7 +257,7 @@ class SignUpController {
     }
   }
 
-  Future<void> pickDocument({required bool isCertificate}) async {
+  Future<void> pickDocument({required bool isCertificate}) async{
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
