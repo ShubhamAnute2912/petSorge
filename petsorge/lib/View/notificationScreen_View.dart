@@ -32,6 +32,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
           _appointmentNotification("John's Labrador", "10 Oct, 3:00 PM"),
           _connectionNotification("New trainer connected with you."),
         ];
+      case 'accommodator':
+        return [
+          _appointmentNotification("John's Labrador", "10 Oct, 3:00 PM"),
+          _connectionNotification("New trainer connected with you."),
+        ];
       case 'trainer':
         return [
           _appointmentNotification("Training Session - Bella", "8 Oct, 5:30 PM"),

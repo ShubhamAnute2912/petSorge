@@ -8,11 +8,10 @@ import 'package:superx/View/DoctorSignUp_View.dart';
 import 'package:superx/View/PetParentSignUp_View.dart';
 import 'package:superx/View/TrainerSignUp_View.dart';
 import '../Controller/SignUpScreen_Controller.dart';
-import 'SignUpScreen_Part2_View.dart';
 
 class SignUpPart1View extends StatefulWidget {
   const SignUpPart1View({super.key});
-
+  
   @override
   State<SignUpPart1View> createState() => SignUpPart1ViewState();
 }
@@ -254,7 +253,7 @@ static String? sharedPassword;
                     }else if(_controller.selectedUserType == "Trainer"){
                       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return TrainersignupView();}),(value)=>false);
                     }else{
-                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetparentsignupView();}),(value)=>false);
+                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetParentsignupView();}),(value)=>false);
                     }
                     
                    // signup();
