@@ -1,9 +1,13 @@
+import 'dart:developer';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:superx/Extra/Dialogue.dart';
 import 'package:superx/View/LoginScreen_View.dart';
+import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
 class TrainersignupView extends StatefulWidget {
   const TrainersignupView({super.key});
@@ -19,7 +23,9 @@ class _TrainersignupViewState extends State<TrainersignupView>
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color textColor = Color(0xFF3A3A3A);
   static const Color buttonColor = Color.fromARGB(255, 174, 136, 95);
-
+   // SignUpPart1ViewState signUpPart1Viewobj = SignUpPart1ViewState();
+   String? email=SignUpPart1ViewState.sharedEmail;
+  String? password=SignUpPart1ViewState.sharedPassword;
   // 🔹 Controllers
   TextEditingController expertiseAreaController = TextEditingController();
   TextEditingController experienceController = TextEditingController();
@@ -75,10 +81,10 @@ class _TrainersignupViewState extends State<TrainersignupView>
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+            onPressed: () { Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(builder: (context) => PetSorgeLoginPage()),
               (route) => false,
-            ),
+            );},
             child: const Text(
               "Skip",
               style: TextStyle(color: primaryColor, fontSize: 16),
@@ -259,8 +265,21 @@ class _TrainersignupViewState extends State<TrainersignupView>
                             .scale(duration: 600.ms),
                       )
                     : ElevatedButton(
+                      onPressed: () async{
+                       try {
+                         await SignUpPart1ViewState.signup(email: email!,password: password!);
+                        log(email!);
+                        showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
+                       } on FirebaseAuthException catch(e) {
+                        if(e.code=="weak-password"){
+                        showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
+                        }else{
+                          showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
+                        }
+                       }
+                      },
                         key: const ValueKey("submit"),
-                        onPressed: allFieldsFilled ? handleSubmit : null,
+                        
                         style: ElevatedButton.styleFrom(
                           backgroundColor: buttonColor,
                           foregroundColor: Colors.white,
@@ -308,6 +327,7 @@ class _TrainersignupViewState extends State<TrainersignupView>
 
   // 🔹 Handle Submit
   void handleSubmit() async {
+    //signUpPart1Viewobj.signup(email: email!,password: password!);
     setState(() => isSubmitting = true);
     await Future.delayed(1.seconds);
 

@@ -1,4 +1,8 @@
+import 'dart:developer';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:superx/Controller/firebaseAuthentication_controller.dart';
 import 'package:superx/View/AccommodatorSignUp_View.dart';
 import 'package:superx/View/DoctorSignUp_View.dart';
 import 'package:superx/View/PetParentSignUp_View.dart';
@@ -10,10 +14,10 @@ class SignUpPart1View extends StatefulWidget {
   const SignUpPart1View({super.key});
 
   @override
-  State<SignUpPart1View> createState() => _SignUpPart1ViewState();
+  State<SignUpPart1View> createState() => SignUpPart1ViewState();
 }
 
-class _SignUpPart1ViewState extends State<SignUpPart1View> {
+class SignUpPart1ViewState extends State<SignUpPart1View> {
   final SignUpController _controller = SignUpController();
 
   static const Color primaryColor = Color(0xFFF7B267);
@@ -21,15 +25,29 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color textColor = Color(0xFF3A3A3A);
 
-  TextEditingController nameController = TextEditingController();
-  TextEditingController userNameController = TextEditingController();
-  TextEditingController emailController = TextEditingController();
-  TextEditingController passwordController = TextEditingController();
-  TextEditingController confirmPasswordController = TextEditingController();
-  TextEditingController addressController = TextEditingController();
-  TextEditingController cityController = TextEditingController();
-  TextEditingController stateController =TextEditingController();
-  TextEditingController userTypeController = TextEditingController();
+ static TextEditingController nameController = TextEditingController();
+ static TextEditingController userNameController = TextEditingController();
+ static TextEditingController emailController = TextEditingController();
+ static TextEditingController passwordController = TextEditingController();
+ static TextEditingController confirmPasswordController = TextEditingController();
+ static TextEditingController addressController = TextEditingController();
+ static TextEditingController cityController = TextEditingController();
+ static TextEditingController stateController =TextEditingController();
+ static TextEditingController userTypeController = TextEditingController();
+  static final AuthController authController=AuthController();
+  static Future<void> signup({required String email,required String password})async{
+    UserCredential userCredentialobj=await authController.handleSignUp(emailController.text.trim(),passwordController.text.trim());
+
+
+
+
+    log("${userCredentialobj}");
+  }
+static String? sharedEmail;
+static String? sharedPassword;
+
+
+
 
 
   @override
@@ -225,6 +243,9 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
                   padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
                 ),
                 onPressed:(){
+                  sharedEmail = emailController.text.trim();
+                  sharedPassword = passwordController.text.trim();
+                 // signup(email: emailController.text.trim(),password: passwordController.text.trim());
 
                     if(_controller.selectedUserType == "Pet Doctor"){                      
                       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorsignupView();}),(value)=>false);
@@ -235,6 +256,8 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
                     }else{
                       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetparentsignupView();}),(value)=>false);
                     }
+                    
+                   // signup();
                     // Navigator.push(
                     //   context,
                     //   MaterialPageRoute(
@@ -243,7 +266,8 @@ class _SignUpPart1ViewState extends State<SignUpPart1View> {
                     //       userData: _controller.getPart1Data(),
                     //     ),
                     //   ),
-                    // );                  
+                    // );          l
+                            
                 },
                 child: const Text(
                   "Next",

@@ -1,9 +1,13 @@
+import 'dart:developer';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:superx/Extra/Dialogue.dart';
 import 'package:superx/View/LoginScreen_View.dart';
+import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
 class AccommodatorsignupView extends StatefulWidget {
   const AccommodatorsignupView({super.key});
@@ -54,6 +58,8 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
 
   final ImagePicker _picker = ImagePicker();
 
+String? email=SignUpPart1ViewState.sharedEmail;
+  String? password=SignUpPart1ViewState.sharedPassword;
   @override
   void initState() {
     super.initState();
@@ -331,7 +337,19 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
                     )
                   : ElevatedButton(
                       key: const ValueKey("submit"),
-                      onPressed: allFieldsFilled ? handleSubmit : null,
+                      onPressed: ()async{
+                        try {
+                         await SignUpPart1ViewState.signup(email: email!,password: password!);
+                        log(email!);
+                        showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
+                       } on FirebaseAuthException catch(e) {
+                        if(e.code=="weak-password"){
+                        showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
+                        }else{
+                          showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
+                        }
+                       }
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: buttonColor,
                         foregroundColor: Colors.white,
