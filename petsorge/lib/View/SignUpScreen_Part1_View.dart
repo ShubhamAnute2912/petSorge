@@ -45,6 +45,7 @@ class SignUpPart1ViewState extends State<SignUpPart1View> {
   }
 static String? sharedEmail;
 static String? sharedPassword;
+static String? sharedName;
 
 
 
@@ -246,7 +247,7 @@ static String? sharedPassword;
                   sharedEmail = emailController.text.trim();
                   sharedPassword = passwordController.text.trim();
                  // signup(email: emailController.text.trim(),password: passwordController.text.trim());
-
+                  sharedName=nameController.text.trim();
                     if(_controller.selectedUserType == "Pet Doctor"){                      
                       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorsignupView();}),(value)=>false);
                     }else if(_controller.selectedUserType == "Accommodator"){
