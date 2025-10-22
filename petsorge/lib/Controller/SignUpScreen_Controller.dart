@@ -2,7 +2,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-import 'package:superx/View/LoginScreen_View.dart';
 
 class SignUpController {
   // 🔹 Step 1 controllers
@@ -51,8 +50,6 @@ class SignUpController {
   "Puducherry"];
   String? selectedUserType;
   String? selectedState;
-  PetSorgeLoginPage pt =PetSorgeLoginPage();
-
 
   // 🔹 Profile Photo
   File? profileImage;

@@ -381,12 +381,9 @@ String? email=SignUpPart1ViewState.sharedEmail;
     }
   }
 
-  PetSorgeLoginPage pt =PetSorgeLoginPage();
-
   void handleSubmit() async {
     setState(() => isSubmitting = true);
     await Future.delayed(1.seconds);
-    pt.userDefinedPetSorgeLoginPage("Accommodator");
 
     if (mounted) {
       Navigator.pushReplacement(

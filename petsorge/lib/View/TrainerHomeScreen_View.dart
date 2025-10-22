@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
-import 'package:superx/View/petParentDashboard_View.dart';
 
 class trainerHomeScreenPage extends StatefulWidget {
   const trainerHomeScreenPage({super.key});
@@ -131,23 +129,19 @@ class _TrainerHomeScreenState extends State<trainerHomeScreenPage> {
             _selectedIndex = index;
           });
         },
-        items:[
+        items: [
+          const BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'Home'),
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen(userType: 'doctor',);}));},),
+            icon: IconButton(
+              icon: const Icon(Icons.notifications_rounded),
+              onPressed: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => const NotificationScreen(userType: 'trainer')));
+              },
+            ),
             label: 'Notifications',
           ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
-            label: 'Profile',
-          ),
+          const BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
     );
