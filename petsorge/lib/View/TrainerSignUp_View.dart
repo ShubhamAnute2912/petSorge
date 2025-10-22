@@ -20,6 +20,8 @@ class _TrainersignupViewState extends State<TrainersignupView>
   static const Color textColor = Color(0xFF3A3A3A);
   static const Color buttonColor = Color.fromARGB(255, 174, 136, 95);
 
+  PetSorgeLoginPage pt =PetSorgeLoginPage();
+
   // 🔹 Controllers
   TextEditingController expertiseAreaController = TextEditingController();
   TextEditingController experienceController = TextEditingController();
@@ -308,6 +310,8 @@ class _TrainersignupViewState extends State<TrainersignupView>
 
   // 🔹 Handle Submit
   void handleSubmit() async {
+
+    pt.userDefinedPetSorgeLoginPage("Trainer");
     setState(() => isSubmitting = true);
     await Future.delayed(1.seconds);
 

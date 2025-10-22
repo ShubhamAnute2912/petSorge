@@ -1,15 +1,28 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:superx/View/AcoomodatorListView_View.dart';
+import 'package:superx/View/DoctorHomeScreen_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
+import 'package:superx/View/TrainerHomeScreen_View.dart';
+import 'package:superx/View/petParentDashboard_View.dart';
 import '../Controller/LoginScreen_Controller.dart';
 
 class PetSorgeLoginPage extends StatefulWidget {
-  const PetSorgeLoginPage({super.key});
+  PetSorgeLoginPage({super.key});
+  late String userType;
+
+  userDefinedPetSorgeLoginPage(String userType){
+    this.userType = userType;
+    
+  }
 
   @override
   State<PetSorgeLoginPage> createState() => _PetSorgeLoginPageState();
 }
+
+PetSorgeLoginPage pt =PetSorgeLoginPage();
+
 
 class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
     with SingleTickerProviderStateMixin {
@@ -140,7 +153,18 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
                               ),
                               elevation: 5,
                             ),
-                            onPressed: () => _loginController.login(context),
+                            onPressed: () {
+                              // if(pt.userType == "Accommodator"){
+                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return AccommodatorHomeScreen();}), (route)=>false);
+                              // }else if(pt.userType == "Pet Parent"){
+                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}), (route)=>false);
+                              // }else if(pt.userType == "Trainer"){
+                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return trainerHomeScreenPage();}), (route)=>false);
+                              // }else{
+                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorHomeScreen();}), (route)=>false);
+                              // }
+                            _loginController.login(context);
+  },
                             child: const Text(
                               "Login",
                               style: TextStyle(fontSize: 18, color: Colors.black),
