@@ -274,6 +274,16 @@ String? email=SignUpPart1ViewState.sharedEmail;
               activeColor: primaryColor,
             ),
             SwitchListTile(
+              title: const Text("Home visit availaible",
+                  style: TextStyle(
+                      color: textColor, fontWeight: FontWeight.w500)),
+              value: acAvailable,
+              onChanged: (val) {
+                setState(() => acAvailable = val);
+              },
+              activeColor: primaryColor,
+            ),
+            SwitchListTile(
               title: const Text("CCTV Available",
                   style: TextStyle(
                       color: textColor, fontWeight: FontWeight.w500)),

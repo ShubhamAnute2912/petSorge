@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/notificationScreen_View.dart';
+import 'package:superx/View/petParentDashboard_View.dart';
 
 void main() => runApp(AccommodatorApp());
 
@@ -233,21 +236,21 @@ class _AccommodatorHomeScreenState extends State<AccommodatorHomeScreen> {
         onTap: _onBottomNavTap,
         selectedItemColor: primaryColor,
         unselectedItemColor: Colors.grey,
-        items: const [
+        items:[
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
+            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.search_rounded),
+            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
             label: 'Search',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.notifications_rounded),
+            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen(userType: 'doctor',);}));},),
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
+            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
             label: 'Profile',
           ),
         ],

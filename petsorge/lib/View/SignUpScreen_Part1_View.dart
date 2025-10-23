@@ -8,7 +8,6 @@ import 'package:superx/View/DoctorSignUp_View.dart';
 import 'package:superx/View/PetParentSignUp_View.dart';
 import 'package:superx/View/TrainerSignUp_View.dart';
 import '../Controller/SignUpScreen_Controller.dart';
-import 'SignUpScreen_Part2_View.dart';
 
 class SignUpPart1View extends StatefulWidget {
   const SignUpPart1View({super.key});
