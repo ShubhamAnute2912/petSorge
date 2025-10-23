@@ -254,7 +254,7 @@ static String? sharedName;
                     }else if(_controller.selectedUserType == "Trainer"){
                       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return TrainersignupView();}),(value)=>false);
                     }else{
-                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetparentsignupView();}),(value)=>false);
+                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetParentsignupView();}),(value)=>false);
                     }
                     
                    // signup();
