@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -67,6 +68,10 @@ class _TrainersignupViewState extends State<TrainersignupView>
       allFieldsFilled = newProgress == 1.0;
     });
   }
+  FirebaseStorage firebaseStorage = FirebaseStorage.instance;
+  String? profileImagePath;
+  String? profileImageName;
+
 
   @override
   Widget build(BuildContext context) {
@@ -266,6 +271,14 @@ class _TrainersignupViewState extends State<TrainersignupView>
                       )
                     : ElevatedButton(
                       onPressed: () async{
+                        try {
+                         await uploadProfileImage();
+                         String profileUrl=await getProfileImageurl();
+                         log("$profileUrl");
+                        } catch (e) {
+                          log(e.toString());
+                          
+                        }
                        try {
                          await SignUpPart1ViewState.signup(email: email!,password: password!);
                         log(email!);
@@ -304,7 +317,12 @@ class _TrainersignupViewState extends State<TrainersignupView>
           await _picker.pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         profileImage = File(pickedFile.path);
+        profileImagePath=pickedFile.path;
+        log("$profileImagePath");
+        profileImageName=pickedFile.name + DateTime.now().toString();
+        log("$profileImageName");
         setState(() {});
+
       }
     } catch (e) {
       debugPrint("Error picking profile image: $e");
@@ -338,4 +356,13 @@ class _TrainersignupViewState extends State<TrainersignupView>
       );
     }
   }
+  Future<void>uploadProfileImage()async{
+    await firebaseStorage.ref().child(profileImageName!).putFile(File(profileImagePath!));
+
+  }
+  Future<String>getProfileImageurl()async{
+    String profileUrl =await  firebaseStorage.ref().child(profileImageName!).getDownloadURL();
+  return profileUrl;
+  }
+
 }
