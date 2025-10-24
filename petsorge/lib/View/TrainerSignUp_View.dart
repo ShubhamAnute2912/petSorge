@@ -6,7 +6,9 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:superx/Controller/TrainerDatabase_controller.dart';
 import 'package:superx/Extra/Dialogue.dart';
+import 'package:superx/Model/TrainerDatabase_model.dart';
 import 'package:superx/View/LoginScreen_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
@@ -27,6 +29,14 @@ class _TrainersignupViewState extends State<TrainersignupView>
    // SignUpPart1ViewState signUpPart1Viewobj = SignUpPart1ViewState();
    String? email=SignUpPart1ViewState.sharedEmail;
   String? password=SignUpPart1ViewState.sharedPassword;
+  String name=SignUpPart1ViewState.sharedName!;
+  String address=SignUpPart1ViewState.sharedAddress!;
+  String city=SignUpPart1ViewState.shardeCity!;
+  String state=SignUpPart1ViewState.sharedState!;
+  String userType=SignUpPart1ViewState.sharedUserType!;
+  String? profileUrl;
+  String? certificateUrl;
+  TrainerdatabaseController trainerdatabaseController=TrainerdatabaseController();
   // 🔹 Controllers
   TextEditingController expertiseAreaController = TextEditingController();
   TextEditingController experienceController = TextEditingController();
@@ -71,6 +81,8 @@ class _TrainersignupViewState extends State<TrainersignupView>
   FirebaseStorage firebaseStorage = FirebaseStorage.instance;
   String? profileImagePath;
   String? profileImageName;
+    String? certificateImagePath;
+  String? certificateImageName;
 
 
   @override
@@ -270,27 +282,79 @@ class _TrainersignupViewState extends State<TrainersignupView>
                             .scale(duration: 600.ms),
                       )
                     : ElevatedButton(
-                      onPressed: () async{
-                        try {
-                         await uploadProfileImage();
-                         String profileUrl=await getProfileImageurl();
-                         log("$profileUrl");
-                        } catch (e) {
-                          log(e.toString());
-                          
-                        }
-                       try {
-                         await SignUpPart1ViewState.signup(email: email!,password: password!);
-                        log(email!);
-                        showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
-                       } on FirebaseAuthException catch(e) {
-                        if(e.code=="weak-password"){
-                        showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
-                        }else{
-                          showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
-                        }
-                       }
-                      },
+                      // onPressed: () async{
+                   
+                      //  try {
+                      //       uploadProfileImage();
+                      
+                      //     uploadcertificateImage();
+                         
+                      //    log("$profileUrl");
+                      //   addTrainer();
+                      //    await SignUpPart1ViewState.signup(email: email!,password: password!);
+                       
+                      //   log(email!);
+                      //   showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
+                      //   Navigator.of(context).pop();
+                      //  } on FirebaseAuthException catch(e) {
+                      //   if(e.code=="weak-password"){
+                      //   showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
+                      //   }else{
+                      //     showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
+                      //   }
+                      //  }
+                     // },
+                     onPressed: () async {
+                    if (isSubmitting) return;
+
+                    setState(() => isSubmitting = true);
+
+                    showDialog(
+                      context: context,
+                       barrierDismissible: false,
+                        builder: (_) => const Center(child: CircularProgressIndicator()),
+                      );
+
+                     try {
+    
+                     await SignUpPart1ViewState.signup(
+                      email: email!, password: password!);
+
+   
+                    await uploadProfileImage();
+                     await uploadcertificateImage();
+
+    
+                     profileUrl = await getProfileImageurl();
+                    certificateUrl = await getcertificateImageurl();
+                    addTrainer();
+                     Navigator.pop(context);
+
+                     showSimpleDialog(
+                     context,
+                     title: "Signup Successful ",
+                     message: "Welcome Trainer!",
+                        );
+
+                     await Future.delayed(const Duration(seconds: 1));
+
+                     Navigator.pushAndRemoveUntil(
+                     context,
+                     MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
+                     (route) => false,
+                      );
+
+                   } on FirebaseAuthException catch (e) {
+                   Navigator.pop(context);
+
+                   showSimpleDialog(context,
+                   title: "Signup Failed ❌",
+                   message: e.message ?? "Something went wrong");
+                   }
+
+                   setState(() => isSubmitting = false);
+                   },
+
                         key: const ValueKey("submit"),
                         
                         style: ElevatedButton.styleFrom(
@@ -336,6 +400,10 @@ class _TrainersignupViewState extends State<TrainersignupView>
       await _picker.pickImage(source: ImageSource.gallery);
       if(pickedFile!= null){
         trainingCertificate = File(pickedFile.path);
+         certificateImagePath=pickedFile.path;
+        log("$certificateImagePath");
+        certificateImageName=pickedFile.name + DateTime.now().toString();
+        log("$certificateImageName");
         setState(() {});
       }
     } catch (e) {
@@ -363,6 +431,31 @@ class _TrainersignupViewState extends State<TrainersignupView>
   Future<String>getProfileImageurl()async{
     String profileUrl =await  firebaseStorage.ref().child(profileImageName!).getDownloadURL();
   return profileUrl;
+  }
+   Future<void>uploadcertificateImage()async{
+    await firebaseStorage.ref().child(certificateImageName!).putFile(File(certificateImagePath!));
+
+  }
+  Future<String>getcertificateImageurl()async{
+    String certificateUrl =await  firebaseStorage.ref().child(certificateImageName!).getDownloadURL();
+  return certificateUrl;
+  }
+  void addTrainer()async{
+    profileUrl= await getProfileImageurl();
+          certificateUrl=await getcertificateImageurl();
+    Trainer trainer=Trainer(name: name,
+     email: email!,
+      address: address,
+       state: state, 
+       city: city,
+        userType: userType,
+         expertiseArea: expertiseAreaController.text.trim(),
+          experience: experienceController.text.trim(),
+           price: priceController.text.trim(),
+            profileImage:profileUrl! ,
+             certificate: certificateUrl!
+             );
+              trainerdatabaseController.addTrainers(trainer);
   }
 
 }

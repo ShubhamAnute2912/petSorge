@@ -45,6 +45,10 @@ class SignUpPart1ViewState extends State<SignUpPart1View> {
 static String? sharedEmail;
 static String? sharedPassword;
 static String? sharedName;
+static String? sharedAddress;
+static String? shardeCity;
+static String? sharedState;
+static String? sharedUserType;
 
 
 
@@ -247,6 +251,11 @@ static String? sharedName;
                   sharedPassword = passwordController.text.trim();
                  // signup(email: emailController.text.trim(),password: passwordController.text.trim());
                   sharedName=nameController.text.trim();
+                  sharedAddress=addressController.text.trim();
+                  shardeCity=cityController.text.trim();
+                  sharedUserType=userTypeController.text.trim();
+                  sharedState=stateController.text.trim();
+
                     if(_controller.selectedUserType == "Pet Doctor"){                      
                       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorsignupView();}),(value)=>false);
                     }else if(_controller.selectedUserType == "Accommodator"){
