@@ -34,8 +34,10 @@ class _TrainersignupViewState extends State<TrainersignupView>
   String city=SignUpPart1ViewState.shardeCity!;
   String state=SignUpPart1ViewState.sharedState!;
   String userType=SignUpPart1ViewState.sharedUserType!;
+
   String? profileUrl;
   String? certificateUrl;
+
   TrainerdatabaseController trainerdatabaseController=TrainerdatabaseController();
   // 🔹 Controllers
   TextEditingController expertiseAreaController = TextEditingController();
@@ -283,7 +285,7 @@ class _TrainersignupViewState extends State<TrainersignupView>
                       )
                     : ElevatedButton(
                       // onPressed: () async{
-                   
+                      //                   
                       //  try {
                       //       uploadProfileImage();
                       
@@ -303,30 +305,25 @@ class _TrainersignupViewState extends State<TrainersignupView>
                       //     showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
                       //   }
                       //  }
-                     // },nhjkk
-                     onPressed:j () async {
+                     // }
+                     onPressed: () async {
                     if (isSubmitting) return;
-
                     setState(() => isSubmitting = true);
-
                     showDialog(
                       context: context,
                        barrierDismissible: false,
                         builder: (_) => const Center(child: CircularProgressIndicator()),
                       );
-
-                     try {
-    
+                     try {    
                      await SignUpPart1ViewState.signup(
                       email: email!, password: password!);
-
-   
+                      // storage
                     await uploadProfileImage();
                      await uploadcertificateImage();
-
     
                      profileUrl = await getProfileImageurl();
                     certificateUrl = await getcertificateImageurl();
+                    // collection
                     addTrainer();
                      Navigator.pop(context);
 
@@ -355,8 +352,7 @@ class _TrainersignupViewState extends State<TrainersignupView>
                    setState(() => isSubmitting = false);
                    },
 
-                        key: const ValueKey("submit"),
-                        
+                        key: const ValueKey("submit"),                        
                         style: ElevatedButton.styleFrom(
                           backgroundColor: buttonColor,
                           foregroundColor: Colors.white,
@@ -430,32 +426,40 @@ class _TrainersignupViewState extends State<TrainersignupView>
   }
   Future<String>getProfileImageurl()async{
     String profileUrl =await  firebaseStorage.ref().child(profileImageName!).getDownloadURL();
-  return profileUrl;
+    return profileUrl;
   }
    Future<void>uploadcertificateImage()async{
     await firebaseStorage.ref().child(certificateImageName!).putFile(File(certificateImagePath!));
-
   }
   Future<String>getcertificateImageurl()async{
     String certificateUrl =await  firebaseStorage.ref().child(certificateImageName!).getDownloadURL();
   return certificateUrl;
   }
+
+
   void addTrainer()async{
     profileUrl= await getProfileImageurl();
-          certificateUrl=await getcertificateImageurl();
-    Trainer trainer=Trainer(name: name,
-     email: email!,
+    certificateUrl=await getcertificateImageurl();
+    Trainer trainer=Trainer(
+      name: name,
+      email: email!,
       address: address,
-       state: state, 
-       city: city,
-        userType: userType,
-         expertiseArea: expertiseAreaController.text.trim(),
-          experience: experienceController.text.trim(),
-           price: priceController.text.trim(),
-            profileImage:profileUrl! ,
-             certificate: certificateUrl!
-             );
-              trainerdatabaseController.addTrainers(trainer);
+      state: state,
+      city: city,
+      userType: userType,
+      expertiseArea: expertiseAreaController.text.trim(),
+      experience: experienceController.text.trim(),
+      price: priceController.text.trim(),
+      profileImage:profileUrl! ,
+      certificate: certificateUrl!
+    );
+    trainerdatabaseController.addTrainers(trainer);
+  }
+
+  void dispose(){
+    experienceController.clear();
+    expertiseAreaController.clear();
+    priceController.clear();
   }
 
 }

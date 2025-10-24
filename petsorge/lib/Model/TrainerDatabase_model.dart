@@ -5,14 +5,11 @@ class Trainer{
  final String state;  
  final String city; 
  final String userType;
-  final String expertiseArea; 
-   final String experience; 
-    final String price; 
-     final String profileImage; 
-     final String certificate;   
- 
-
-
+final String expertiseArea; 
+final String experience; 
+final String price; 
+final String profileImage; 
+final String certificate;   
 
  Trainer({
   required this.name,
@@ -40,7 +37,6 @@ class Trainer{
       "experience":experience,
       "price":price,
       "profileImage":profileImage,
-      "certificate":certificate,
-    
+      "certificate":certificate,    
     };
 }}

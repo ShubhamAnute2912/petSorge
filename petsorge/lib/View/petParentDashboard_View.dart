@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:superx/View/AcoomodatorListView_View.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/chatHealthAssistant_view.dart';
+import 'package:superx/View/doctorDetailScreen_View.dart';
 import 'package:superx/View/doctorview_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/trainerview_View.dart';
@@ -133,7 +135,8 @@ class _PetParentHomeScreenState extends State<PetParentHomeScreen> {
                   onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerApp();}));},),
                   GestureDetector(child: _serviceCard("Find Doctors", Icons.local_hospital),
                   onTap: () {Navigator.of(context).push(MaterialPageRoute(builder: (context){return DoctorViewApp();}));},),
-                  _serviceCard("Health Monitoring", Icons.monitor_heart),
+                  GestureDetector(child: _serviceCard("Health Monitoring", Icons.monitor_heart),
+                  onTap: () {Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetChatScreen();}));},),
                 ],
               ),
             ),
@@ -152,20 +155,30 @@ class _PetParentHomeScreenState extends State<PetParentHomeScreen> {
             const SizedBox(height: 12),
 
             // Example Specialists
-            _specialistCard(
-              "Dr. Arya Patel",
-              "Veterinary Surgeon",
-              "assets/doctor1.png",
-              4.9,
-              1.2,
+            GestureDetector(
+              onTap: (){
+                Navigator.of(context).push(MaterialPageRoute(builder: (context){return DoctorDetailScreen();}));
+              },
+              child: _specialistCard(
+                "Dr. Arya Patel",
+                "Veterinary Surgeon",
+                "assets/doctor1.png",
+                4.9,
+                1.2,
+              ),
             ),
             const SizedBox(height: 12),
-            _specialistCard(
-              "Dr. Ravi Sharma",
-              "Pet Nutrition Expert",
-              "assets/doctor1.png",
-              4.8,
-              2.0,
+            GestureDetector(
+              onTap: (){
+                Navigator.of(context).push(MaterialPageRoute(builder: (context){return DoctorDetailScreen();}));
+              },
+              child: _specialistCard(
+                "Dr. Ravi Sharma",
+                "Pet Nutrition Expert",
+                "assets/doctor1.png",
+                4.8,
+                2.0,
+              ),
             ),
           ],
         ),

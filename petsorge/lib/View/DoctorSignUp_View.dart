@@ -2,10 +2,16 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:path/path.dart';
+import 'package:path/path.dart' as path;
+import 'package:superx/Controller/DoctorDatabase_controller.dart';
 import 'package:superx/Extra/Dialogue.dart';
+import 'package:superx/Model/DoctorDatabase_model.dart';
+
 import 'package:superx/View/LoginScreen_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
@@ -33,18 +39,32 @@ class _DoctorsignupViewState extends State<DoctorsignupView>
   // Files
   File? profileImage;
   File? certificateFile;
-  File? facilityPhoto;
+  // File? facilityPhoto;
+
+  FirebaseStorage firebaseStorage = FirebaseStorage.instance;
+
+  String? profileImagePath;
+  String? profileImageName;
+
+  bool isSubmitting = false;
+
+  String? certificateName;
+  String? certificatePath;
 
   // Animation + progress state
   double progressValue = 0.0;
   bool allFieldsFilled = false;
-  bool isSubmitting = false;
   bool fileUploaded = false;
 
   final ImagePicker _picker = ImagePicker();
 
-   String? email=SignUpPart1ViewState.sharedEmail;
+  String? email=SignUpPart1ViewState.sharedEmail;
   String? password=SignUpPart1ViewState.sharedPassword;
+  String name=SignUpPart1ViewState.sharedName!;
+  String address=SignUpPart1ViewState.sharedAddress!;
+  String city=SignUpPart1ViewState.shardeCity!;
+  String state=SignUpPart1ViewState.sharedState!;
+  String userType=SignUpPart1ViewState.sharedUserType!;
   @override
   void initState() {
     super.initState();
@@ -250,7 +270,7 @@ class _DoctorsignupViewState extends State<DoctorsignupView>
                   ScaleTransition(scale: animation, child: child),
               child: isSubmitting
                   ? Container(
-                      key: const ValueKey("loading"),
+                      
                       height: 55,
                       width: 55,
                       decoration: const BoxDecoration(
@@ -262,20 +282,65 @@ class _DoctorsignupViewState extends State<DoctorsignupView>
                           .scale(duration: 600.ms),
                     )
                   : ElevatedButton(
-                      key: const ValueKey("submit"),
+                      
                       onPressed: () async{
-                        try {
-                         await SignUpPart1ViewState.signup(email: email!,password: password!);
-                        log(email!);
-                        showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
-                       } on FirebaseAuthException catch(e) {
-                        if(e.code=="weak-password"){
-                        showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
-                        }else{
-                          showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
-                        }
-                       }
-                      },
+                      //   try {
+                      //    await SignUpPart1ViewState.signup(email: email!,password: password!);
+                      //   log(email!);
+                      //   showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
+                      //  } on FirebaseAuthException catch(e) {
+                      //   if(e.code=="weak-password"){
+                      //   showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
+                      //   }else{
+                      //     showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
+                      //   }
+                      //  }
+
+                      if (isSubmitting) return;
+                    setState(() => isSubmitting = true);
+                    showDialog(
+                      context: context,
+                       barrierDismissible: false,
+                        builder: (_) => const Center(child: CircularProgressIndicator()),
+                      );
+                     try {    
+                     await SignUpPart1ViewState.signup(
+                      email: email!, password: password!);
+                      // storage
+                    await uploadProfileImage();
+                    await uploadCertificateImage();
+    
+                    profileImageUrl = await getProfileImageurl();
+                    certificateUrl = await getCertificateurl();
+                    // collection
+                    addDoctor();
+                     Navigator.pop(context);
+
+                     showSimpleDialog(
+                     context,
+                     title: "Signup Successful ",
+                     message: "Welcome Doctor!",
+                    );
+
+                     await Future.delayed(const Duration(seconds: 1));
+
+                     Navigator.pushAndRemoveUntil(
+                     context,
+                     MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
+                     (route) => false,
+                      );
+
+                   } on FirebaseAuthException catch (e) {
+                   Navigator.pop(context);
+
+                   showSimpleDialog(context,
+                   title: "Signup Failed ❌",
+                   message: e.message ?? "Something went wrong");
+                   }
+
+                   setState(() => isSubmitting = false);
+                   },
+                   key: const ValueKey("submit"),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: buttonColor,
                         foregroundColor: Colors.white,
@@ -298,6 +363,10 @@ class _DoctorsignupViewState extends State<DoctorsignupView>
           await _picker.pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         profileImage = File(pickedFile.path);
+        profileImagePath=pickedFile.path;
+        log("$profileImagePath");
+        profileImageName=pickedFile.name + DateTime.now().toString();
+        log("$profileImageName");
         setState(() {});
       }
     } catch (e) {
@@ -314,9 +383,16 @@ class _DoctorsignupViewState extends State<DoctorsignupView>
       if (result != null && result.files.single.path != null) {
         if (isCertificate) {
           certificateFile = File(result.files.single.path!);
-        } else {
-          facilityPhoto = File(result.files.single.path!);
-        }
+
+          certificatePath=certificateFile!.path;
+          log("$profileImagePath");
+          certificateName = path.basename(certificateFile!.path) + DateTime.now().toString();
+          log("$profileImageName");
+
+        } 
+        // else {
+        //   facilityPhoto = File(result.files.single.path!);
+        // }
       }
     } catch (e) {
       debugPrint("Error picking document: $e");
@@ -330,11 +406,56 @@ class _DoctorsignupViewState extends State<DoctorsignupView>
     // Simulate navigation after success
     await Future.delayed(800.ms);
 
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
-      );
+    if (mounted) {      
+      Navigator.of(context as BuildContext).pushReplacement(MaterialPageRoute(builder: (context)=>PetSorgeLoginPage()));
     }
   }
+
+  Future<void>uploadProfileImage()async{
+    await firebaseStorage.ref().child(profileImageName!).putFile(File(profileImagePath!));
+
+  }
+
+  Future<String>getProfileImageurl()async{
+    String profileUrl =await firebaseStorage.ref().child(profileImageName!).getDownloadURL();
+    return profileUrl;
+  }
+
+  Future<void>uploadCertificateImage()async{
+    await firebaseStorage.ref().child(profileImageName!).putFile(File(profileImagePath!));
+
+  }
+
+  Future<String>getCertificateurl()async{
+    String profileUrl =await firebaseStorage.ref().child(profileImageName!).getDownloadURL();
+    return profileUrl;
+  }
+
+  void addDoctor()async{
+    profileImageUrl = await getProfileImageurl();
+    certificateUrl = await getCertificateurl();
+
+    Doctor dc = Doctor(
+      name: name, 
+      email: email!, 
+      password: password!, 
+      address: address, 
+      state: state, 
+      city: city, 
+      userType: userType, 
+      specialization: specializationController.text.trim(), 
+      clinicName: clinicController.text.trim(), 
+      registrationId: regIDController.text.trim(), 
+      experienceYears: expYearsController.text.trim(), 
+      profileImage: profileImageUrl!, 
+      certificate: certificateUrl!
+      );
+
+      obj.addDoctor(dc);
+
+  }
+
+  String? profileImageUrl;
+  String? certificateUrl;
+  DoctordatabaseController obj = DoctordatabaseController();
 }

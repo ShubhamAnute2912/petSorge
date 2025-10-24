@@ -11,7 +11,7 @@ import '../Controller/SignUpScreen_Controller.dart';
 
 class SignUpPart1View extends StatefulWidget {
   const SignUpPart1View({super.key});
-
+  
   @override
   State<SignUpPart1View> createState() => SignUpPart1ViewState();
 }
@@ -34,14 +34,15 @@ class SignUpPart1ViewState extends State<SignUpPart1View> {
  static TextEditingController stateController =TextEditingController();
  static TextEditingController userTypeController = TextEditingController();
   static final AuthController authController=AuthController();
+
   static Future<void> signup({required String email,required String password})async{
     UserCredential userCredentialobj=await authController.handleSignUp(emailController.text.trim(),passwordController.text.trim());
 
 
 
-
     log("${userCredentialobj}");
   }
+
 static String? sharedEmail;
 static String? sharedPassword;
 static String? sharedName;
@@ -49,8 +50,6 @@ static String? sharedAddress;
 static String? shardeCity;
 static String? sharedState;
 static String? sharedUserType;
-
-
 
 
 
@@ -74,7 +73,6 @@ static String? sharedUserType;
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Padding(
               padding: const EdgeInsets.only(bottom: 18),
               child: TextFormField(
@@ -205,7 +203,7 @@ static String? sharedUserType;
             ),
 
             const SizedBox(height: 25),
-
+            
             Padding(
               padding: const EdgeInsets.only(bottom: 18),
               child: TextFormField(
@@ -247,36 +245,34 @@ static String? sharedUserType;
                   padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
                 ),
                 onPressed:(){
+                  
+                  if(confirmPasswordController.text.trim() != passwordController.text.trim()){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        showSnackBar(snackBarmsg: "Confirm your password once again!!"),
+                      );
+                      return;
+                  }else{
                   sharedEmail = emailController.text.trim();
                   sharedPassword = passwordController.text.trim();
-                 // signup(email: emailController.text.trim(),password: passwordController.text.trim());
                   sharedName=nameController.text.trim();
                   sharedAddress=addressController.text.trim();
                   shardeCity=cityController.text.trim();
                   sharedUserType=userTypeController.text.trim();
                   sharedState=stateController.text.trim();
 
+                  //dispose();
+                   // signup(email: emailController.text.trim(),password: passwordController.text.trim());
+                  sharedName=nameController.text.trim();
                     if(_controller.selectedUserType == "Pet Doctor"){                      
-                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorsignupView();}),(value)=>false);
+                      Navigator.of(context).push(MaterialPageRoute(builder: (context){return DoctorsignupView();}));
                     }else if(_controller.selectedUserType == "Accommodator"){
-                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return AccommodatorsignupView();}),(value)=>false);
+                      Navigator.of(context).push(MaterialPageRoute(builder: (context){return AccommodatorsignupView();}));
                     }else if(_controller.selectedUserType == "Trainer"){
-                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return TrainersignupView();}),(value)=>false);
+                      Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainersignupView();}));
                     }else{
-                      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetParentsignupView();}),(value)=>false);
-                    }
-                    
-                   // signup();
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //     builder: (_) => SignUpPart2View(
-                    //       userType: _controller.selectedUserType!,
-                    //       userData: _controller.getPart1Data(),
-                    //     ),
-                    //   ),
-                    // );          l
-                            
+                      Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentsignupView();}));
+                    }                                    
+                }
                 },
                 child: const Text(
                   "Next",
@@ -288,5 +284,21 @@ static String? sharedUserType;
         ),
       ),
     );
+  }
+
+  SnackBar showSnackBar({String? snackBarmsg}){
+    return SnackBar(content: Text(snackBarmsg!));
+  }
+
+  void dispose(){
+    emailController.clear();
+    cityController.clear();
+    confirmPasswordController.clear();
+    nameController.clear();
+    passwordController.clear();
+    addressController.clear();
+    userTypeController.clear();
+    stateController.clear();
+    
   }
 }

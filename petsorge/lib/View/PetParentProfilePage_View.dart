@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:superx/View/EditPetProfilePage_View.dart';
 import 'package:superx/View/EditUserProfile_View.dart';
+import 'package:superx/View/LoginScreen_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/AcoomodatorListView_View.dart';
 import 'package:superx/View/doctorview_View.dart';
@@ -68,7 +69,9 @@ class _PetParentProfilePageState extends State<PetParentProfilePage> {
             ListTile(
               leading: const Icon(Icons.logout, color: Colors.redAccent),
               title: const Text("Logout", style: TextStyle(color: Colors.redAccent)),
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetSorgeLoginPage();}), (route)=> false);
+              },
             ),
           ],
         ),
@@ -235,16 +238,23 @@ class _PetParentProfilePageState extends State<PetParentProfilePage> {
               break;
           }
         },
-        items: [
+        items:[
           BottomNavigationBarItem(
-              icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const PetParentHomeScreen()),(route) => false,);},),
-              label: 'Home'),
+            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
+            label: 'Home',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.search_rounded), label: 'Search'),
+            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
+            label: 'Search',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.notifications_rounded), label: 'Notifications'),
+            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen(userType: 'doctor',);}));},),
+            label: 'Notifications',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.person_rounded), label: 'Profile'),
+            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
+            label: 'Profile',
+          ),
         ],
       ),
     );

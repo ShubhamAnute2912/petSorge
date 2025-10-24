@@ -214,7 +214,7 @@ class AccommodatorHomeScreenPage extends StatelessWidget {
     );
   }
 
-  // 🔹 Quick Action Card
+  // 🔹Quick Action Card
   static Widget _quickActionCard(String title, IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,

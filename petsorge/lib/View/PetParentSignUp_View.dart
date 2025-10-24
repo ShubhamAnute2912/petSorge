@@ -1,12 +1,13 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:superx/Extra/Dialogue.dart';
 import 'package:superx/View/LoginScreen_View.dart';
-import 'package:superx/View/SignUpScreen_Part1_View.dart'; // keep your existing login view import
+import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
 class PetParentsignupView extends StatefulWidget {
   const PetParentsignupView({super.key});
@@ -15,7 +16,6 @@ class PetParentsignupView extends StatefulWidget {
   State<PetParentsignupView> createState() => _PetParentsignupViewState();
 }
 
-// -------------------- Pet model --------------------
 class PetInfo {
   final TextEditingController petNameController = TextEditingController();
   final TextEditingController weightController = TextEditingController();
@@ -27,258 +27,58 @@ class PetInfo {
   File? petImage;
 }
 
-// -------------------- Main Widget --------------------
 class _PetParentsignupViewState extends State<PetParentsignupView>
     with TickerProviderStateMixin {
-  // Parent
-  //final TextEditingController nameController = TextEditingController();
+
   File? profileImage;
+  File? petImage;
+
   final ImagePicker _picker = ImagePicker();
 
-  // Pets list
+  FirebaseStorage firebaseStorage = FirebaseStorage.instance;
+  String? profileImagePath;
+  String? profileImageName;
+  
+  String? petImagePath;
+  String? petImageName;
+
   List<PetInfo> pets = [];
 
-  // Breed lists (as you provided)
   final List<String> fishBreeds = [
-    "Angelfish",
-    "Arowana",
-    "Betta (Siamese Fighting Fish)",
-    "Black Moor Goldfish",
-    "Clownfish",
-    "Corydoras Catfish",
-    "Discus",
-    "Dwarf Gourami",
-    "Fantail Goldfish",
-    "Flowerhorn Cichlid",
-    "GloFish",
-    "Goldfish",
-    "Guppy",
-    "Koi",
-    "Molly",
-    "Neon Tetra",
-    "Oscar",
-    "Platy",
-    "Rainbowfish",
-    "Ram Cichlid",
-    "Swordtail",
-    "Tiger Barb",
-    "Tetra",
-    "Zebra Danio",
+    "Angelfish", "Arowana", "Betta (Siamese Fighting Fish)", "Black Moor Goldfish",
+    "Clownfish", "Corydoras Catfish", "Discus", "Dwarf Gourami", "Fantail Goldfish",
+    "Flowerhorn Cichlid", "GloFish", "Goldfish", "Guppy", "Koi", "Molly", "Neon Tetra",
+    "Oscar", "Platy", "Rainbowfish", "Ram Cichlid", "Swordtail", "Tiger Barb", "Tetra", "Zebra Danio",
   ];
 
   final List<String> birdBreeds = [
-    "African Grey Parrot",
-    "Alexandrine Parakeet",
-    "Budgerigar (Budgie)",
-    "Canary",
-    "Cockatiel",
-    "Cockatoo",
-    "Conure",
-    "Eclectus Parrot",
-    "Finch",
-    "Fischer’s Lovebird",
-    "Green-Cheeked Conure",
-    "Hahn’s Macaw",
-    "Hyacinth Macaw",
-    "Indian Ringneck Parakeet",
-    "Jardine’s Parrot",
-    "Kakariki Parakeet",
-    "Lory",
-    "Lovebird",
-    "Macaw",
-    "Monk Parakeet (Quaker Parrot)",
-    "Parakeet",
-    "Parrotlet",
-    "Pionus Parrot",
-    "Plum-Headed Parakeet",
-    "Rosella",
-    "Senegal Parrot",
-    "Society Finch",
-    "Sun Conure",
-    "Yellow-Naped Amazon Parrot",
+    "African Grey Parrot", "Alexandrine Parakeet", "Budgerigar (Budgie)", "Canary",
+    "Cockatiel", "Cockatoo", "Conure", "Eclectus Parrot", "Finch", "Fischer’s Lovebird",
+    "Green-Cheeked Conure", "Hahn’s Macaw", "Hyacinth Macaw", "Indian Ringneck Parakeet",
+    "Jardine’s Parrot", "Kakariki Parakeet", "Lory", "Lovebird", "Macaw", "Monk Parakeet (Quaker Parrot)",
+    "Parakeet", "Parrotlet", "Pionus Parrot", "Plum-Headed Parakeet", "Rosella", "Senegal Parrot",
+    "Society Finch", "Sun Conure", "Yellow-Naped Amazon Parrot",
   ];
 
   final List<String> dogBreeds = [
-    "Afghan Hound",
-    "Akita",
-    "Alaskan Malamute",
-    "American Eskimo Dog",
-    "American Foxhound",
-    "Australian Shepherd",
-    "Bakharwal Dog",
-    "Basenji",
-    "Basset Hound",
-    "Beagle",
-    "Belgian Malinois",
-    "Belgian Tervuren",
-    "Bichon Frise",
-    "Bloodhound",
-    "Border Collie",
-    "Borzoi",
-    "Boston Terrier",
-    "Boxer",
-    "Bull Terrier",
-    "Bulldog",
-    "Bullmastiff",
-    "Bully Kutta (Indian Mastiff)",
-    "Cane Corso",
-    "Cavalier King Charles Spaniel",
-    "Chihuahua",
-    "Chinese Crested",
-    "Chippiparai",
-    "Chow Chow",
-    "Cocker Spaniel",
-    "Collie",
-    "Combai",
-    "Dachshund",
-    "Dalmatian",
-    "Doberman Pinscher",
-    "English Cocker Spaniel",
-    "English Springer Spaniel",
-    "French Bulldog",
-    "Gaddi Kutta (Himalayan Sheepdog)",
-    "German Shepherd",
-    "Golden Retriever",
-    "Great Dane",
-    "Great Pyrenees",
-    "Greyhound",
-    "Havanese",
-    "Himalayan Mastiff",
-    "Indian Pariah Dog",
-    "Irish Setter",
-    "Jack Russell Terrier",
-    "Jonangi",
-    "Kanni",
-    "Keeshond",
-    "Labrador Retriever",
-    "Lhasa Apso",
-    "Maltese",
-    "Miniature Pinscher",
-    "Miniature Schnauzer",
-    "Mudhol Hound (Caravan Hound)",
-    "Neapolitan Mastiff",
-    "Newfoundland",
-    "Norwegian Elkhound",
-    "Papillon",
-    "Pandikona",
-    "Pekingese",
-    "Pitt Bull Terrier",
-    "Pointer",
-    "Pomeranian",
-    "Poodle",
-    "Pug",
-    "Rajapalayam",
-    "Rampur Greyhound",
-    "Rhodesian Ridgeback",
-    "Rottweiler",
-    "Saint Bernard",
-    "Saluki",
-    "Samoyed",
-    "Scottish Terrier",
-    "Shiba Inu",
-    "Shih Tzu",
-    "Siberian Husky",
-    "Staffordshire Bull Terrier",
-    "Tibetan Mastiff",
-    "Tibetan Spaniel",
-    "Toy Poodle",
-    "Vikhan Sheepdog",
-    "Weimaraner",
-    "Whippet",
-    "Yorkshire Terrier",
+    "Afghan Hound", "Akita", "Alaskan Malamute", "American Eskimo Dog", "American Foxhound",
+    "Australian Shepherd", "Bakharwal Dog", "Basenji", "Basset Hound", "Beagle", "Belgian Malinois",
+    "Belgian Tervuren", "Bichon Frise", "Bloodhound", "Border Collie", "Boston Terrier", "Boxer",
+    "Bull Terrier", "Bulldog", "Bullmastiff", "Bully Kutta (Indian Mastiff)", "Cane Corso",
+    "Cocker Spaniel", "Dalmatian", "Doberman Pinscher", "French Bulldog", "German Shepherd",
+    "Golden Retriever", "Great Dane", "Labrador Retriever", "Pug", "Rottweiler", "Siberian Husky",
+    "Shih Tzu", "Tibetan Mastiff"
   ];
 
   final List<String> catBreeds = [
-    "Abyssinian",
-    "Aegean",
-    "American Bobtail",
-    "American Curl",
-    "American Shorthair",
-    "American Wirehair",
-    "Aphrodite Giant",
-    "Arabian Mau",
-    "Asian",
-    "Asian Semi-longhair",
-    "Australian Mist",
-    "Balinese",
-    "Bambino",
-    "Bengal",
-    "Birman",
-    "Bombay",
-    "Brazilian Shorthair",
-    "British Longhair",
-    "British Shorthair",
-    "Burmese",
-    "Burmilla",
-    "California Spangled",
-    "Chantilly-Tiffany",
-    "Chartreux",
-    "Chausie",
-    "Cheetoh",
-    "Colorpoint Shorthair",
-    "Cornish Rex",
-    "Cymric",
-    "Cyprus Cat",
-    "Devon Rex",
-    "Donskoy",
-    "Dragon Li",
-    "Egyptian Mau",
-    "European Burmese",
-    "Exotic Shorthair",
-    "Foldex Cat",
-    "German Rex",
-    "Havana Brown",
-    "Himalayan",
-    "Indian Billi (Indian Domestic Cat)",
-    "Japanese Bobtail",
-    "Javanese",
-    "Khao Manee",
-    "Korat",
-    "Korean Bobtail",
-    "Kurilian Bobtail",
-    "LaPerm",
-    "Lykoi",
-    "Maine Coon",
-    "Manx",
-    "Mekong Bobtail",
-    "Minskin",
-    "Munchkin",
-    "Nebelung",
-    "Norwegian Forest Cat",
-    "Ocicat",
-    "Ojos Azules",
-    "Oriental Longhair",
-    "Oriental Shorthair",
-    "Persian",
-    "Peterbald",
-    "Pixie-bob",
-    "Ragamuffin",
-    "Ragdoll",
-    "Russian Blue",
-    "Savannah",
-    "Scottish Fold",
-    "Selkirk Rex",
-    "Serengeti",
-    "Siamese",
-    "Siberian",
-    "Singapura",
-    "Snowshoe",
-    "Sokoke",
-    "Somali",
-    "Sphynx",
-    "Thai Cat",
-    "Tonkinese",
-    "Toyger",
-    "Turkish Angora",
-    "Turkish Van",
-    "Ukrainian Levkoy",
+    "Abyssinian", "Bengal", "Bombay", "British Shorthair", "Himalayan",
+    "Indian Billi (Indian Domestic Cat)", "Maine Coon", "Persian", "Ragdoll", "Sphynx"
   ];
 
   final List<String> petTypes = ["Dog", "Cat", "Bird", "Fish"];
   final List<String> genders = ["Male", "Female"];
   final List<String> foodPrefs = ["Vegetarian", "Non-Vegetarian", "Mixed"];
 
-  // UI
   double progressValue = 0.0;
   bool allFieldsFilled = false;
   bool isSubmitting = false;
@@ -289,29 +89,21 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
   static const Color textColor = Color(0xFF3A3A3A);
   static const Color buttonColor = Color.fromARGB(255, 174, 136, 95);
 
+  String? email = SignUpPart1ViewState.sharedEmail;
+  String? password = SignUpPart1ViewState.sharedPassword;
 
-String? email=SignUpPart1ViewState.sharedEmail;
-  String? password=SignUpPart1ViewState.sharedPassword;
-  
   @override
   void initState() {
     super.initState();
-    // nameController.addListener(updateProgress);
   }
 
-  // -------------------- Progress logic --------------------
   void updateProgress() {
-    // Parent
-    List<bool> parentFields = [
-      // nameController.text.isNotEmpty,
-      profileImage != null,
-    ];
-
+    List<bool> parentFields = [profileImage != null];
     int total = parentFields.length;
     int filled = parentFields.where((f) => f).length;
 
     for (var pet in pets) {
-      total += 8; // petImage + petName + type + breed + dob + gender + weight + food
+      total += 8;
       filled += [
         pet.petImage != null,
         pet.petNameController.text.isNotEmpty,
@@ -326,31 +118,37 @@ String? email=SignUpPart1ViewState.sharedEmail;
 
     setState(() {
       progressValue = total == 0 ? 0.0 : (filled / total);
-      // require at least one pet to be considered complete
       allFieldsFilled = pets.isNotEmpty && filled == total;
     });
   }
 
-  // -------------------- Image pickers --------------------
   Future<void> pickProfileImage() async {
     try {
-      final XFile? picked =
-          await _picker.pickImage(source: ImageSource.gallery, imageQuality: 75);
-      if (picked != null) {
-        setState(() => profileImage = File(picked.path));
+      final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 75);
+      if (pickedFile != null) {
+        profileImage = File(pickedFile.path);
+        profileImagePath=pickedFile.path;
+        log("$profileImagePath");
+        profileImageName=pickedFile.name + DateTime.now().toString();
+        log("$profileImageName");
+        setState(() => profileImage = File(pickedFile.path));
         updateProgress();
       }
-    } catch (e) {
+    } catch (e) { 
       debugPrint("profile image pick error: $e");
     }
   }
 
   Future<void> pickPetImage(PetInfo pet) async {
     try {
-      final XFile? picked =
-          await _picker.pickImage(source: ImageSource.gallery, imageQuality: 75);
-      if (picked != null) {
-        setState(() => pet.petImage = File(picked.path));
+      final XFile? pickedpetImage = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 75);
+      if (pickedpetImage != null) {
+        petImage = File(pickedpetImage.path);
+        petImagePath=pickedpetImage.path;
+        log("$profileImagePath");
+        petImageName=pickedpetImage.name + DateTime.now().toString();
+        log("$petImageName");
+        setState(() => pet.petImage = File(pickedpetImage.path));
         updateProgress();
       }
     } catch (e) {
@@ -358,17 +156,11 @@ String? email=SignUpPart1ViewState.sharedEmail;
     }
   }
 
-  // -------------------- Submit --------------------
   Future<void> handleSubmit() async {
     setState(() => isSubmitting = true);
-    // small delay so animation shows
     await Future.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
-    // TODO: replace with actual sign up logic / API calls
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
-    );
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PetSorgeLoginPage()));
   }
 
   @override
@@ -378,407 +170,406 @@ String? email=SignUpPart1ViewState.sharedEmail;
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
-          "Hello, Pet Parent",
-          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-        ),
+        title: const Text("Hello, Pet Parent",
+            style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(builder: (context) => PetSorgeLoginPage()),
               (route) => false,
             ),
-            child: const Text(
-              "Skip",
-              style: TextStyle(color: primaryColor, fontSize: 16),
-            ),
+            child: const Text("Skip", style: TextStyle(color: primaryColor, fontSize: 16)),
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: AnimatedContainer(
+        duration: 600.ms,
+        curve: Curves.easeInOut,
         padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Progress bar
-            LinearProgressIndicator(
-              value: progressValue,
-              backgroundColor: Colors.grey[300],
-              color: primaryColor,
-              minHeight: 6,
-              // borderRadius not directly available on LinearProgressIndicator in older Flutter
-            ).animate().fadeIn(duration: 400.ms),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Subtle animated progress bar
+              LinearProgressIndicator(
+                value: progressValue,
+                backgroundColor: Colors.grey[300],
+                color: primaryColor,
+                minHeight: 6,
+              )
+                  .animate()
+                  .fadeIn(duration: 500.ms)
+                  .shimmer(duration: 1.seconds)
+                  .scale(begin: const Offset(0.95, 1)),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-            // Parent profile image
-            Center(
-              child: GestureDetector(
-                onTap: pickProfileImage,
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 45,
-                      backgroundColor: secondaryColor.withOpacity(0.5),
-                      backgroundImage:
-                          profileImage != null ? FileImage(profileImage!) : null,
-                      child: profileImage == null
-                          ? const Icon(Icons.camera_alt,
-                              color: Colors.white, size: 35)
-                          : null,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      "Upload Profile Photo",
-                      style:
-                          TextStyle(color: textColor, fontWeight: FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 22),
-
-            // Parent name
-            // TextFormField(
-            //   controller: nameController,
-            //   decoration: InputDecoration(
-            //     labelText: "Enter Full Name",
-            //     filled: true,
-            //     fillColor: const Color(0xFFFFF1E0),
-            //     border: OutlineInputBorder(
-            //       borderRadius: BorderRadius.circular(15),
-            //       borderSide: BorderSide.none,
-            //     ),
-            //   ),
-            // ),
-
-            // const SizedBox(height: 18),
-
-            // Add another pet button (adds new pet card)
-            ElevatedButton.icon(
-              onPressed: () {
-                setState(() {
-                  pets.add(PetInfo());
-                });
-                updateProgress();
-              },
-              icon: const Icon(Icons.add),
-              label: const Text("Add Pet"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15)),
-              ),
-            ),
-
-            const SizedBox(height: 18),
-
-            // Dynamic pet cards
-            Column(
-              children: List.generate(pets.length, (index) {
-                final pet = pets[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 18),
-                  color: const Color(0xFFFFF1E0),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
+              // Animated profile photo picker
+              Center(
+                child: GestureDetector(
+                  onTap: pickProfileImage,
+                  child: AnimatedContainer(
+                    duration: 300.ms,
+                    curve: Curves.easeOut,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // header row with small avatar + title + delete
-                        Row(
-                          children: [
-                            // small pet avatar
-                            GestureDetector(
-                              onTap: () => pickPetImage(pet),
-                              child: CircleAvatar(
-                                radius: 26,
-                                backgroundColor: primaryColor.withOpacity(0.35),
-                                backgroundImage:
-                                    pet.petImage != null ? FileImage(pet.petImage!) : null,
-                                child: pet.petImage == null
-                                    ? const Icon(Icons.pets, color: Colors.white)
-                                    : null,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                "Pet ${index + 1}",
-                                style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: textColor),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  pets.removeAt(index);
-                                });
-                                updateProgress();
-                              },
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                            ),
-                          ],
+                        CircleAvatar(
+                          radius: 48,
+                          backgroundColor: secondaryColor.withOpacity(0.4),
+                          backgroundImage:
+                              profileImage != null ? FileImage(profileImage!) : null,
+                          child: profileImage == null
+                              ? const Icon(Icons.camera_alt, color: Colors.white, size: 35)
+                                  .animate()
+                                  .fadeIn(duration: 500.ms)
+                              : null,
                         ),
-
-                        const SizedBox(height: 12),
-
-                        // Pet name
-                        TextFormField(
-                          controller: pet.petNameController,
-                          decoration: InputDecoration(
-                            labelText: "Enter Pet Name",
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none),
-                          ),
-                          onChanged: (_) => updateProgress(),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Pet type dropdown
-                        DropdownButtonFormField<String>(
-                          value: pet.selectedPetType,
-                          items: petTypes
-                              .map((t) =>
-                                  DropdownMenuItem(value: t, child: Text(t)))
-                              .toList(),
-                          onChanged: (val) {
-                            setState(() {
-                              pet.selectedPetType = val;
-                              pet.selectedBreed = null;
-                            });
-                            updateProgress();
-                          },
-                          decoration: InputDecoration(
-                            labelText: "Choose Pet Type",
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none),
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Breed (dynamic list)
-                        DropdownButtonFormField<String>(
-                          value: pet.selectedBreed,
-                          items: (pet.selectedPetType == "Dog"
-                                  ? dogBreeds
-                                  : pet.selectedPetType == "Cat"
-                                      ? catBreeds
-                                      : pet.selectedPetType == "Bird"
-                                          ? birdBreeds
-                                          : pet.selectedPetType == "Fish"
-                                              ? fishBreeds
-                                              : [])
-                              .map((b) => DropdownMenuItem<String>(value: b, child: Text(b)))
-                              .toList(),
-                          onChanged: (val) {
-                            setState(() => pet.selectedBreed = val);
-                            updateProgress();
-                          },
-                          decoration: InputDecoration(
-                            labelText: "Choose Pet Breed",
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none),
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // DOB picker
-                        InkWell(
-                          onTap: () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: DateTime.now(),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now(),
-                            );
-                            if (picked != null) {
-                              setState(() => pet.selectedDOB = picked);
-                              updateProgress();
-                            }
-                          },
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              labelText: "Select Pet DOB",
-                              filled: true,
-                              fillColor: Colors.white,
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none),
-                            ),
-                            child: Text(
-                              pet.selectedDOB == null
-                                  ? "Choose Date"
-                                  : "${pet.selectedDOB!.day}/${pet.selectedDOB!.month}/${pet.selectedDOB!.year}",
-                              style: const TextStyle(color: textColor),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Gender & Weight in a row
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: DropdownButtonFormField<String>(
-                                value: pet.selectedGender,
-                                items: genders
-                                    .map((g) =>
-                                        DropdownMenuItem(value: g, child: Text(g)))
-                                    .toList(),
-                                onChanged: (val) {
-                                  setState(() => pet.selectedGender = val);
-                                  updateProgress();
-                                },
-                                decoration: InputDecoration(
-                                  labelText: "Gender",
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide.none),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              flex: 3,
-                              child: TextFormField(
-                                controller: pet.weightController,
-                                keyboardType: TextInputType.number,
-                                decoration: InputDecoration(
-                                  labelText: "Weight (kg)",
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide.none),
-                                ),
-                                onChanged: (_) => updateProgress(),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Food preference
-                        DropdownButtonFormField<String>(
-                          value: pet.selectedFoodPref,
-                          items: foodPrefs
-                              .map((f) =>
-                                  DropdownMenuItem(value: f, child: Text(f)))
-                              .toList(),
-                          onChanged: (val) {
-                            setState(() => pet.selectedFoodPref = val);
-                            updateProgress();
-                          },
-                          decoration: InputDecoration(
-                            labelText: "Food Preference",
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none),
-                          ),
-                        ),
+                        const SizedBox(height: 8),
+                        const Text("Upload Profile Photo",
+                                style: TextStyle(
+                                    color: textColor, fontWeight: FontWeight.w500))
+                            .animate()
+                            .fadeIn(duration: 600.ms)
                       ],
                     ),
                   ),
-                );
-              }),
-            ),
+                ),
+              ),
 
-            const SizedBox(height: 22),
+              const SizedBox(height: 24),
 
-            // Submit area: progress visual + animated button
-            LinearProgressIndicator(
-              value: progressValue,
-              color: primaryColor,
-              backgroundColor: Colors.grey.shade300,
-              minHeight: 8,
-            ),
+              // Add pet button
+              ElevatedButton.icon(
+                onPressed: () {
+                  setState(() {
+                    pets.add(PetInfo());
+                  });
+                  updateProgress();
+                },
+                icon: const Icon(Icons.add),
+                label: const Text("Add Pet"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+              ).animate().slideY(begin: 0.2, duration: 400.ms).fadeIn(),
 
-            const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 450),
-              child: isSubmitting
-                  ? Container(
-                      key: const ValueKey('loading'),
-                      height: 55,
-                      width: 55,
-                      decoration: BoxDecoration(
-                        color: buttonColor,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Icon(Icons.check, color: Colors.white),
-                    )
-                  : SizedBox(
-                      key: const ValueKey('submit'),
-                      width: double.infinity,
-                      height: 55,
-                      child: ElevatedButton(
-                        onPressed: ()async{
-                          try {
-                         await SignUpPart1ViewState.signup(email: email!,password: password!);
-                        log(email!);
-                        showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
-                       } on FirebaseAuthException catch(e) {
-                        if(e.code=="weak-password"){
-                        showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
-                        }else{
-                          showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
-                        }
-                       }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: buttonColor,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text("Sign Up",
-                            style:
-                                TextStyle(color: Colors.white, fontSize: 16)),
+              // Pet cards with subtle entrance animation
+              Column(
+                children: List.generate(pets.length, (index) {
+                  final pet = pets[index];
+                  return AnimatedContainer(
+                    duration: 400.ms,
+                    curve: Curves.easeInOut,
+                    margin: const EdgeInsets.only(bottom: 18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1E0),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.brown.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () => pickPetImage(pet),
+                                child: AnimatedScale(
+                                  duration: 250.ms,
+                                  scale: 1,
+                                  child: CircleAvatar(
+                                    radius: 26,
+                                    backgroundColor: primaryColor.withOpacity(0.35),
+                                    backgroundImage: pet.petImage != null
+                                        ? FileImage(pet.petImage!)
+                                        : null,
+                                    child: pet.petImage == null
+                                        ? const Icon(Icons.pets, color: Colors.white)
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  "Pet ${index + 1}",
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: textColor),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  setState(() => pets.removeAt(index));
+                                  updateProgress();
+                                },
+                                icon: const Icon(Icons.delete, color: Colors.redAccent),
+                              ),
+                            ],
+                          ).animate().fadeIn(duration: 500.ms),
+
+                          const SizedBox(height: 12),
+
+                          // Every input field has a slight fade+slide animation
+                          _animatedField(
+                            TextFormField(
+                              controller: pet.petNameController,
+                              decoration: _inputDecoration("Enter Pet Name"),
+                              onChanged: (_) => updateProgress(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+                          _animatedField(
+                            DropdownButtonFormField<String>(
+                              value: pet.selectedPetType,
+                              items: petTypes
+                                  .map((t) =>
+                                      DropdownMenuItem(value: t, child: Text(t)))
+                                  .toList(),
+                              onChanged: (val) {
+                                setState(() {
+                                  pet.selectedPetType = val;
+                                  pet.selectedBreed = null;
+                                });
+                                updateProgress();
+                              },
+                              decoration: _inputDecoration("Choose Pet Type"),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+                          _animatedField(
+                            DropdownButtonFormField<String>(
+                              value: pet.selectedBreed,
+                              items: (pet.selectedPetType == "Dog"
+                                      ? dogBreeds
+                                      : pet.selectedPetType == "Cat"
+                                          ? catBreeds
+                                          : pet.selectedPetType == "Bird"
+                                              ? birdBreeds
+                                              : pet.selectedPetType == "Fish"
+                                                  ? fishBreeds
+                                                  : [])
+                                  .map((b) =>
+                                      DropdownMenuItem<String>(value: b, child: Text(b)))
+                                  .toList(),
+                              onChanged: (val) {
+                                setState(() => pet.selectedBreed = val);
+                                updateProgress();
+                              },
+                              decoration: _inputDecoration("Choose Pet Breed"),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+                          _animatedField(
+                            InkWell(
+                              onTap: () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: DateTime.now(),
+                                  firstDate: DateTime(2000),
+                                  lastDate: DateTime.now(),
+                                );
+                                if (picked != null) {
+                                  setState(() => pet.selectedDOB = picked);
+                                  updateProgress();
+                                }
+                              },
+                              child: InputDecorator(
+                                decoration: _inputDecoration("Select Pet DOB"),
+                                child: Text(
+                                  pet.selectedDOB == null
+                                      ? "Choose Date"
+                                      : "${pet.selectedDOB!.day}/${pet.selectedDOB!.month}/${pet.selectedDOB!.year}",
+                                  style: const TextStyle(color: textColor),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: _animatedField(
+                                  DropdownButtonFormField<String>(
+                                    value: pet.selectedGender,
+                                    items: genders
+                                        .map((g) => DropdownMenuItem(
+                                            value: g, child: Text(g)))
+                                        .toList(),
+                                    onChanged: (val) {
+                                      setState(() => pet.selectedGender = val);
+                                      updateProgress();
+                                    },
+                                    decoration: _inputDecoration("Gender"),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                flex: 3,
+                                child: _animatedField(
+                                  TextFormField(
+                                    controller: pet.weightController,
+                                    keyboardType: TextInputType.number,
+                                    decoration: _inputDecoration("Weight (kg)"),
+                                    onChanged: (_) => updateProgress(),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+                          _animatedField(
+                            DropdownButtonFormField<String>(
+                              value: pet.selectedFoodPref,
+                              items: foodPrefs
+                                  .map((f) =>
+                                      DropdownMenuItem(value: f, child: Text(f)))
+                                  .toList(),
+                              onChanged: (val) {
+                                setState(() => pet.selectedFoodPref = val);
+                                updateProgress();
+                              },
+                              decoration: _inputDecoration("Food Preference"),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-            ).animate().fadeIn(duration: 400.ms),
-          ],
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: (index * 100).ms)
+                      .slideY(begin: 0.2, curve: Curves.easeOut);
+                }),
+              ),
+
+              const SizedBox(height: 25),
+
+              // Submit section
+              LinearProgressIndicator(
+                value: progressValue,
+                color: primaryColor,
+                backgroundColor: Colors.grey.shade300,
+                minHeight: 8,
+              ).animate().fadeIn().shimmer(),
+
+              const SizedBox(height: 20),
+
+              AnimatedSwitcher(
+                duration: 450.ms,
+                child: isSubmitting
+                    ? Container(
+                        key: const ValueKey('loading'),
+                        height: 55,
+                        width: 55,
+                        decoration: BoxDecoration(
+                          color: buttonColor,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: const Icon(Icons.check, color: Colors.white)
+                            .animate()
+                            .scale(duration: 400.ms),
+                      )
+                    : SizedBox(
+                        key: const ValueKey('submit'),
+                        width: double.infinity,
+                        height: 55,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            try {
+                              await SignUpPart1ViewState.signup(
+                                  email: email!, password: password!);
+                              log(email!);
+                              showSimpleDialog(context,
+                                  title: "signup completed",
+                                  message: "User Signup Successfully",
+                                  Color: Colors.green);
+                            } on FirebaseAuthException catch (e) {
+                              if (e.code == "weak-password") {
+                                showSimpleDialog(context,
+                                    title: "Error",
+                                    message:
+                                        "Password should be at least 6 characters");
+                              } else {
+                                showSimpleDialog(context,
+                                    title: "Error", message: "Enter valid data");
+                              }
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: buttonColor,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: const Text("Sign Up",
+                                  style: TextStyle(
+                                      color: Colors.white, fontSize: 16))
+                              .animate()
+                              .fadeIn(duration: 500.ms)
+                              .slideY(begin: 0.3),
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  @override
-  void dispose() {
-    // nameController.dispose();
-    for (var p in pets) {
-      p.petNameController.dispose();
-      p.weightController.dispose();
-    }
-    super.dispose();
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    );
+  }
+
+  Widget _animatedField(Widget child) {
+    return child
+        .animate()
+        .fadeIn(duration: 400.ms)
+        .slideY(begin: 0.15, duration: 400.ms, curve: Curves.easeOut);
+  }
+
+  Future<void>uploadProfileImage()async{
+    await firebaseStorage.ref().child(profileImageName!).putFile(File(profileImagePath!));
+
+  }
+
+  Future<String>getProfileImageurl()async{
+    String profileUrl =await firebaseStorage.ref().child(profileImageName!).getDownloadURL();
+    return profileUrl;
+  }
+
+  Future<void>uploadPetImage()async{
+    await firebaseStorage.ref().child(petImageName!).putFile(File(petImagePath!));
+  }
+
+  Future<String>getPetImageurl()async{
+    String petImageurl =await  firebaseStorage.ref().child(petImageName!).getDownloadURL();
+    return petImageurl;
   }
 }
-
-

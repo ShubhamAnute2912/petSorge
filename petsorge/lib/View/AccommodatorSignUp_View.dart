@@ -2,10 +2,13 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:superx/Controller/AccommodatorDatabase_controller.dart';
 import 'package:superx/Extra/Dialogue.dart';
+import 'package:superx/Model/AccommodatorDatabase_model.dart';
 import 'package:superx/View/LoginScreen_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
@@ -18,6 +21,7 @@ class AccommodatorsignupView extends StatefulWidget {
 
 class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
     with TickerProviderStateMixin {
+  
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color secondaryColor = Color(0xFFDAB49D);
   static const Color backgroundColor = Color(0xFFFFF8F0);
@@ -29,15 +33,35 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
   TextEditingController availableServicesController = TextEditingController();
   TextEditingController maxPetsController = TextEditingController();
 
+  String? email=SignUpPart1ViewState.sharedEmail;
+  String? password=SignUpPart1ViewState.sharedPassword;
+  String name=SignUpPart1ViewState.sharedName!;
+  String address=SignUpPart1ViewState.sharedAddress!;
+  String city=SignUpPart1ViewState.shardeCity!;
+  String state=SignUpPart1ViewState.sharedState!;
+  String userType=SignUpPart1ViewState.sharedUserType!;
+
+  String? profileUrl;
+  String? facilityPhotoUrl;
+  
   // Booleans
   bool provideFood = false;
   bool spaceAvailable = false;
   bool acAvailable = false;
+  bool homeVisitAvailable = false;
   bool cctvAvailable = false;
 
   // Files
   File? facilityPhoto;
   File? profileImage;
+
+  String? profileImagePath;
+  String? profileImageName;
+
+  String? facilityImageName;
+  String? facilityImagePath;
+
+  FirebaseStorage firebaseStorage = FirebaseStorage.instance;
 
   // Slots
   List<String> selectedSlots = [];
@@ -58,8 +82,6 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
 
   final ImagePicker _picker = ImagePicker();
 
-String? email=SignUpPart1ViewState.sharedEmail;
-  String? password=SignUpPart1ViewState.sharedPassword;
   @override
   void initState() {
     super.initState();
@@ -197,7 +219,7 @@ String? email=SignUpPart1ViewState.sharedEmail;
                 controller: maxPetsController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: "Enter Maximum Pets Allowed",
+                  labelText: "Number of pets you can Accommodate (at a time)",
                   filled: true,
                   fillColor: const Color(0xFFFFF1E0),
                   border: OutlineInputBorder(
@@ -277,9 +299,9 @@ String? email=SignUpPart1ViewState.sharedEmail;
               title: const Text("Home visit availaible",
                   style: TextStyle(
                       color: textColor, fontWeight: FontWeight.w500)),
-              value: acAvailable,
+              value: homeVisitAvailable,
               onChanged: (val) {
-                setState(() => acAvailable = val);
+                setState(() => homeVisitAvailable = val);
               },
               activeColor: primaryColor,
             ),
@@ -347,19 +369,51 @@ String? email=SignUpPart1ViewState.sharedEmail;
                     )
                   : ElevatedButton(
                       key: const ValueKey("submit"),
-                      onPressed: ()async{
-                        try {
-                         await SignUpPart1ViewState.signup(email: email!,password: password!);
-                        log(email!);
-                        showSimpleDialog(context,title:"signup completed",message:"User Signup Successfully",Color: Colors.green);
-                       } on FirebaseAuthException catch(e) {
-                        if(e.code=="weak-password"){
-                        showSimpleDialog(context,title:"Error",message:"Password should be at least 6 characters"  );
-                        }else{
-                          showSimpleDialog(context,title:"Error",message:"Enter valid data"  );
-                        }
-                       }
-                      },
+                      onPressed: () async {
+                    if (isSubmitting) return;
+                    setState(() => isSubmitting = true);
+                    showDialog(
+                      context: context,
+                       barrierDismissible: false,
+                        builder: (_) => const Center(child: CircularProgressIndicator()),
+                      );
+                     try {    
+                     await SignUpPart1ViewState.signup(
+                      email: email!, password: password!);
+                      // storage
+                    await uploadProfileImage();
+                    await uploadFacilityImage();
+    
+                    profileUrl = await getProfileImageurl();
+                    facilityPhotoUrl = await getFacilityImageurl();
+                    // collection
+                    addAccommodator();
+                     Navigator.pop(context);
+
+                     showSimpleDialog(
+                     context,
+                     title: "Signup Successful ",
+                     message: "Welcome Accommodator!",
+                        );
+
+                     await Future.delayed(const Duration(seconds: 1));
+
+                     Navigator.pushAndRemoveUntil(
+                     context,
+                     MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
+                     (route) => false,
+                      );
+
+                   } on FirebaseAuthException catch (e) {
+                   Navigator.pop(context);
+
+                   showSimpleDialog(context,
+                   title: "Signup Failed ❌",
+                   message: e.message ?? "Something went wrong");
+                   }
+
+                   setState(() => isSubmitting = false);
+                   },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: buttonColor,
                         foregroundColor: Colors.white,
@@ -391,9 +445,12 @@ String? email=SignUpPart1ViewState.sharedEmail;
     }
   }
 
+  PetSorgeLoginPage pt =PetSorgeLoginPage();
+
   void handleSubmit() async {
     setState(() => isSubmitting = true);
     await Future.delayed(1.seconds);
+    pt.userDefinedPetSorgeLoginPage("Accommodator");
 
     if (mounted) {
       Navigator.pushReplacement(
@@ -409,6 +466,12 @@ String? email=SignUpPart1ViewState.sharedEmail;
           await _picker.pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         profileImage = File(pickedFile.path);
+
+        profileImagePath=pickedFile.path;
+        log("$profileImagePath");
+        profileImageName=pickedFile.name + DateTime.now().toString();
+        log("$profileImageName");
+                
         setState(() {});
       }
     } catch (e) {
@@ -422,10 +485,60 @@ String? email=SignUpPart1ViewState.sharedEmail;
           await _picker.pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         facilityPhoto = File(pickedFile.path);
+
+        facilityImagePath=pickedFile.path;
+        log("$facilityImagePath");
+        facilityImageName=pickedFile.name + DateTime.now().toString();
+        log("$facilityImageName");
+
         setState(() {});
       }
     } catch (e) {
       debugPrint("Error picking image: $e");
     }
   }
+
+  Future<void>uploadProfileImage()async{
+    await firebaseStorage.ref().child(profileImageName!).putFile(File(profileImagePath!));
+
+  }
+
+  Future<String>getProfileImageurl()async{
+    String profileUrl =await firebaseStorage.ref().child(profileImageName!).getDownloadURL();
+    return profileUrl;
+  }
+
+  Future<void>uploadFacilityImage()async{
+    await firebaseStorage.ref().child(facilityImageName!).putFile(File(facilityImagePath!));
+
+  }
+
+  Future<String>getFacilityImageurl()async{
+    String facilityImageUrl =await firebaseStorage.ref().child(facilityImageName!).getDownloadURL();
+    return facilityImageUrl;
+  }
+
+  void addAccommodator()async{
+    profileUrl = await getProfileImageurl();
+    facilityPhotoUrl = await getFacilityImageurl();
+    Accommodator acc = Accommodator(
+      email: email!, 
+      password: password!, 
+      experience: experienceController.text.trim(), 
+      availableServices: availableServicesController.text.trim(), 
+      maxPetsAllowed: maxPetsController.text.trim(), 
+      availableTimeSlots: selectedSlots, 
+      provideFood: provideFood, 
+      spaceAvailable: spaceAvailable, 
+      acAvailable: acAvailable, 
+      homeVisitAvailable: homeVisitAvailable, 
+      cctvAvailable: cctvAvailable,
+      facilityImageUrl: facilityPhotoUrl!,
+      profileImageUrl: profileUrl
+    );
+
+      obj.addAccommodator(acc);
+  }
+  
+  AccommodatordatabaseController obj = AccommodatordatabaseController();
 }
