@@ -1,7 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:superx/View/AcoomodatorListView_View.dart';
+import 'package:superx/Controller/user_controller.dart';
+import 'package:superx/View/accommodator_list_view.dart';
 import 'package:superx/View/DoctorHomeScreen_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 import 'package:superx/View/TrainerHomeScreen_View.dart';
@@ -29,6 +30,7 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
   late AnimationController _controller;
   late Animation<Offset> _animation;
   final LoginController _loginController = LoginController();
+        UserController userController = UserController();
 
   @override
   void initState() {
@@ -171,6 +173,7 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
                                   // }else{
                                   //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorHomeScreen();}), (route)=>false);
                                   // }
+                             
                                 _loginController.login(context);
                           },
                                 child: const Text(

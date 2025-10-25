@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:superx/View/AcoomodatorListView_View.dart';
+import 'package:superx/View/accommodator_list_view.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/chatHealthAssistant_view.dart';
 import 'package:superx/View/doctorDetailScreen_View.dart';
@@ -130,7 +130,7 @@ class _PetParentHomeScreenState extends State<PetParentHomeScreen> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   GestureDetector(child: _serviceCard("Temporary Stay", Icons.home_filled),
-                  onTap:(){Navigator.of(context).push(MaterialPageRoute(builder: (context){return AccommodatorApp();}));},),
+                  onTap:(){Navigator.of(context).push(MaterialPageRoute(builder: (context){return AccommodatorListView();}));},),
                   GestureDetector(child: _serviceCard("Trainers", Icons.sports_gymnastics),
                   onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerApp();}));},),
                   GestureDetector(child: _serviceCard("Find Doctors", Icons.local_hospital),

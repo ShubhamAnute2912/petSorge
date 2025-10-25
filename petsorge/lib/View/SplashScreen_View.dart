@@ -1,26 +1,46 @@
 
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:superx/Controller/user_controller.dart';
 import 'package:superx/View/Getstarted_View.dart';
+import 'package:superx/View/petParentDashboard_View.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
-  void navigationToscreen (BuildContext context){
-    Future.delayed(Duration(seconds: 3),(){
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (context){
-          return OnboardingScreen();
-        }
-        ));
-
+ void navigateToScreen(BuildContext context) {
+    Future.delayed(Duration(seconds: 5), () async {
+      UserController userControllerObj = UserController();
+        await userControllerObj.getSharedPrefData();
+          log("IS USER LOOGED IN: ${userControllerObj.isUserLoggedIn}");
+              if (userControllerObj.isUserLoggedIn) {
+//HOME SCREEN
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                builder: (context) {
+              return PetParentHomeScreen();
+          },
+      ),
+    );
+    } else {
+//LOGIN SCREEN
+    Navigator.of(context).pushReplacement(
+    MaterialPageRoute(
+    builder: (context) {
+      return OnboardingScreen();
+      },
+    ),
+  );  
+      }
     });
-  }
+    }
 
 
   @override
   Widget build(BuildContext context) {
-    navigationToscreen(context);
+    navigateToScreen(context);
     return Scaffold(
       backgroundColor: Color(0xFFFFF8F0),
      
