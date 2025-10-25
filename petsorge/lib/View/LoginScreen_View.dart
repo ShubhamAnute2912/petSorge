@@ -88,149 +88,171 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
                       border: Border.all(color: Colors.white.withOpacity(0.2)),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Center(
-                          child: Text(
-                            "Welcome Back ",
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                              bottom: MediaQuery.of(context).viewInsets.bottom, // adjusts when keyboard opens
+                              left: 5,
+                              right: 5,
+                              top: 30,
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-
-                        /// ✉️ Email Field
-                        TextField(
-                          controller: _loginController.emailController,
-                          decoration: const InputDecoration(
-                            labelText: "Email",
-                            labelStyle: TextStyle(color: Colors.white),
-                            prefixIcon: Icon(Icons.email_outlined, color: Colors.white),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        /// 🔒 Password Field
-                        TextField(
-                          controller: _loginController.passwordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: "Password",
-                            labelStyle: TextStyle(color: Colors.white),
-                            prefixIcon: Icon(Icons.lock_outline, color: Colors.white),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 30),
-
-                        /// 🔘 Login Button
-                        Center(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 100,
-                                vertical: 15,
-                              ),
-                              elevation: 5,
-                            ),
-                            onPressed: () {
-                              // if(pt.userType == "Accommodator"){
-                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return AccommodatorHomeScreen();}), (route)=>false);
-                              // }else if(pt.userType == "Pet Parent"){
-                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}), (route)=>false);
-                              // }else if(pt.userType == "Trainer"){
-                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return trainerHomeScreenPage();}), (route)=>false);
-                              // }else{
-                              //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorHomeScreen();}), (route)=>false);
-                              // }
-                            _loginController.login(context);
-  },
-                            child: const Text(
-                              "Login",
-                              style: TextStyle(fontSize: 18, color: Colors.black),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        /// 🔽 OR Divider
-                        Row(
-                          children: const [
-                            Expanded(child: Divider(color: Colors.white, thickness: 1)),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8),
-                              child: Text("OR", style: TextStyle(color: Colors.white)),
-                            ),
-                            Expanded(child: Divider(color: Colors.white, thickness: 1)),
-                          ],
-                        ),
-
-                        const SizedBox(height: 15),
-
-                        /// 🟤 Alternative Login Options
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CircleAvatar(
-                              radius: 25,
-                              backgroundColor: Colors.white,
-                              child: IconButton(
-                                icon: const FaIcon(FontAwesomeIcons.google, color: Colors.blue),
-                                onPressed: () {},
+                            const Center(
+                              child: Text(
+                                "Welcome Back ",
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 25),
-                            CircleAvatar(
-                              radius: 25,
-                              backgroundColor: Colors.white,
-                              child: IconButton(
-                                icon: const Icon(Icons.phone_android, color: Colors.green),
-                                onPressed: () {},
+                            const SizedBox(height: 25),
+                        
+                            /// ✉️ Email Field
+                            TextField(
+                              controller: _loginController.emailController,
+                              decoration: const InputDecoration(
+                                labelText: "Email",
+                                labelStyle: TextStyle(color: Colors.white),
+                                prefixIcon: Icon(Icons.email_outlined, color: Colors.white),
+                                enabledBorder: UnderlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.white),
+                                ),
+                                focusedBorder: UnderlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.white, width: 2),
+                                ),
                               ),
                             ),
+                            const SizedBox(height: 20),
+                        
+                            /// 🔒 Password Field
+                            TextField(
+                              controller: _loginController.passwordController,
+                              obscureText: true,
+                              decoration: const InputDecoration(
+                                labelText: "Password",
+                                labelStyle: TextStyle(color: Colors.white),
+                                prefixIcon: Icon(Icons.lock_outline, color: Colors.white),
+                                enabledBorder: UnderlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.white),
+                                ),
+                                focusedBorder: UnderlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.white, width: 2),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 30),
+                        
+                            /// 🔘 Login Button
+                            Center(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 100,
+                                    vertical: 15,
+                                  ),
+                                  elevation: 5,
+                                ),
+                                onPressed: () {
+                                  // if(pt.userType == "Accommodator"){
+                                  //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return AccommodatorHomeScreen();}), (route)=>false);
+                                  // }else if(pt.userType == "Pet Parent"){
+                                  //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}), (route)=>false);
+                                  // }else if(pt.userType == "Trainer"){
+                                  //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return trainerHomeScreenPage();}), (route)=>false);
+                                  // }else{
+                                  //   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return DoctorHomeScreen();}), (route)=>false);
+                                  // }
+                                _loginController.login(context);
+                          },
+                                child: const Text(
+                                  "Login",
+                                  style: TextStyle(fontSize: 18, color: Colors.black),
+                                ),
+                              ),
+                            ),
+                        
+                            const SizedBox(height: 20),
+                        
+                            /// 🔽 OR Divider
+                            Row(
+                              children: const [
+                                Expanded(child: Divider(color: Colors.white, thickness: 1)),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8),
+                                  child: Text("OR", style: TextStyle(color: Colors.white)),
+                                ),
+                                Expanded(child: Divider(color: Colors.white, thickness: 1)),
+                              ],
+                            ),
+                        
+                            const SizedBox(height: 15),
+                        
+                            /// 🟤 Alternative Login Options
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircleAvatar(
+                                  radius: 25,
+                                  backgroundColor: Colors.white,
+                                  child: IconButton(
+                                    icon: const FaIcon(FontAwesomeIcons.google, color: Colors.blue),
+                                    onPressed: () {},
+                                  ),
+                                ),
+                                const SizedBox(width: 25),
+                                CircleAvatar(
+                                  radius: 25,
+                                  backgroundColor: Colors.white,
+                                  child: IconButton(
+                                    icon: const Icon(Icons.phone_android, color: Colors.green),
+                                    onPressed: () {},
+                                  ),
+                                ),
+                              ],
+                            ),
+                            //const SizedBox(height: 10),
+                        
+                            /// 🧾 Forgot Password
+                            Row(
+                              children: [
+
+                                TextButton(
+                                    onPressed: () {},
+                                    child: const Text(
+                                      "Forgot Password?",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
+                                  SizedBox(width:50),
+                                  // Spacer(),
+                                  // Divider(),
+                                
+                                Expanded(
+                                  child: GestureDetector(
+                                  child: Text("Don't have an account? Sign Up",style: TextStyle(color: Colors.white),),
+                                  onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context)=>SignUpPart1View()));},),
+                                ),
+                              ],
+                            ),
+                        
+                            // Center(
+                            //   child: GestureDetector(
+                            //     child: Text("Don't have an account? Sign Up",style: TextStyle(color: Colors.white),),
+                            //     onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context)=>SignUpPart1View()));},),
+                            // ),
+                        
                           ],
                         ),
-                        //const SizedBox(height: 10),
-
-                        /// 🧾 Forgot Password
-                        Center(
-                          child: TextButton(
-                            onPressed: () {},
-                            child: const Text(
-                              "Forgot Password?",
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        ),
-
-                        Center(
-                          child: GestureDetector(
-                            child: Text("Don't have an account? Sign Up",style: TextStyle(color: Colors.white),),
-                            onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context)=>SignUpPart1View()));},),
-                        ),
-
-                      ],
+                      ),
                     ),
                   ),
                 ),

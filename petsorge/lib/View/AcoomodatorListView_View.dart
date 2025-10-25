@@ -83,20 +83,20 @@ class _AccommodatorHomeScreenState extends State<AccommodatorHomeScreen> {
     );
   }
 
-  Widget _buildSelectedScreen() {
-    switch (_selectedIndex) {
-      case 0:
-        return _buildHomeTab();
-      case 1:
-        return _placeholderTab("Search");
-      case 2:
-        return _placeholderTab("Notifications");
-      case 3:
-        return _placeholderTab("Profile");
-      default:
-        return _buildHomeTab();
-    }
-  }
+  // Widget _buildSelectedScreen() {
+  //   switch (_selectedIndex) {
+  //     case 0:
+  //       return _buildHomeTab();
+  //     case 1:
+  //       return _placeholderTab("Search");
+  //     case 2:
+  //       return _placeholderTab("Notifications");
+  //     case 3:
+  //       return _placeholderTab("Profile");
+  //     default:
+  //       return _buildHomeTab();
+  //   }
+  // }
 
   Widget _placeholderTab(String title) {
     return Center(
@@ -255,7 +255,7 @@ class _AccommodatorHomeScreenState extends State<AccommodatorHomeScreen> {
           ),
         ],
       ),
-      body: SafeArea(child: _buildSelectedScreen()),
+      //body: SafeArea(),
     );
   }
 }

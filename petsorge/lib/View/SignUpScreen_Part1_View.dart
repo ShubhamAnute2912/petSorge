@@ -291,6 +291,7 @@ static String? sharedUserType;
   }
 
   void dispose(){
+    super.dispose();
     emailController.clear();
     cityController.clear();
     confirmPasswordController.clear();

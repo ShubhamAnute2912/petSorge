@@ -5,7 +5,10 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:superx/Controller/petParentDatabase_Controller.dart';
 import 'package:superx/Extra/Dialogue.dart';
+import 'package:superx/Model/PetParentDatabase_Model.dart';
+import 'package:superx/Model/petDatabase_model.dart';
 import 'package:superx/View/LoginScreen_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 
@@ -25,6 +28,7 @@ class PetInfo {
   String? selectedGender;
   String? selectedFoodPref;
   File? petImage;
+ 
 }
 
 class _PetParentsignupViewState extends State<PetParentsignupView>
@@ -32,8 +36,24 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
 
   File? profileImage;
   File? petImage;
-
+     String? email=SignUpPart1ViewState.sharedEmail;
+  String? password=SignUpPart1ViewState.sharedPassword;
+  String name=SignUpPart1ViewState.sharedName!;
+  String address=SignUpPart1ViewState.sharedAddress!;
+  String city=SignUpPart1ViewState.shardeCity!;
+  String state=SignUpPart1ViewState.sharedState!;
+  String userType=SignUpPart1ViewState.sharedUserType!;
+   String? petParentprofileUrl;
+   String? petprofileUrl;
+   String? parentId;
   final ImagePicker _picker = ImagePicker();
+
+  // name: pet.petNameController,
+      // gender: ,
+      // type: ,
+      // weight: ,      
+      // breed: ,
+      // foodPreference: ,
 
   FirebaseStorage firebaseStorage = FirebaseStorage.instance;
   String? profileImagePath;
@@ -89,8 +109,7 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
   static const Color textColor = Color(0xFF3A3A3A);
   static const Color buttonColor = Color.fromARGB(255, 174, 136, 95);
 
-  String? email = SignUpPart1ViewState.sharedEmail;
-  String? password = SignUpPart1ViewState.sharedPassword;
+
 
   @override
   void initState() {
@@ -494,26 +513,54 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
                         height: 55,
                         child: ElevatedButton(
                           onPressed: () async {
-                            try {
-                              await SignUpPart1ViewState.signup(
-                                  email: email!, password: password!);
-                              log(email!);
-                              showSimpleDialog(context,
-                                  title: "signup completed",
-                                  message: "User Signup Successfully",
-                                  Color: Colors.green);
-                            } on FirebaseAuthException catch (e) {
-                              if (e.code == "weak-password") {
-                                showSimpleDialog(context,
-                                    title: "Error",
-                                    message:
-                                        "Password should be at least 6 characters");
-                              } else {
-                                showSimpleDialog(context,
-                                    title: "Error", message: "Enter valid data");
-                              }
-                            }
-                          },
+                            if (isSubmitting) return;
+                    setState(() => isSubmitting = true);
+                    showDialog(
+                      context: context,
+                       barrierDismissible: false,
+                        builder: (_) => const Center(child: CircularProgressIndicator()),
+                      );
+                     try {    
+                     await SignUpPart1ViewState.signup(
+                      email: email!, password: password!);
+
+                      // storage
+                    await uploadProfileImage();
+                     await uploadPetImage();
+    
+                     petParentprofileUrl = await getProfileImageurl();
+                    petprofileUrl = await getPetImageurl();
+
+                    // collection
+                    // addParent();
+                    // addPet();
+
+                    await addParentAndPets();
+
+                     showSimpleDialog(
+                     context,
+                     title: "Signup Successful ",
+                     message: "Welcome Pet Parent!",
+                        );
+
+                     await Future.delayed(const Duration(seconds: 1));
+
+                     Navigator.pushAndRemoveUntil(
+                     context,
+                     MaterialPageRoute(builder: (_) => PetSorgeLoginPage()),
+                     (route) => false,
+                      );
+
+                   } on FirebaseAuthException catch (e) {
+                   Navigator.pop(context);
+
+                   showSimpleDialog(context,
+                   title: "Signup Failed ❌",
+                   message: e.message ?? "Something went wrong");
+                   }
+                     setState(() => isSubmitting = false);
+                   },
+                          
                           style: ElevatedButton.styleFrom(
                             backgroundColor: buttonColor,
                             shape: RoundedRectangleBorder(
@@ -572,4 +619,72 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
     String petImageurl =await  firebaseStorage.ref().child(petImageName!).getDownloadURL();
     return petImageurl;
   }
+  void addParent()async{
+
+    Parent parent=Parent(
+      name: name,
+      email: email!,
+      address: address,
+      state: state,
+      city: city,
+      userType: userType,
+      parentProfileImage: petParentprofileUrl!
+    );
+    PetparentdatabaseController petparentdatabaseController=PetparentdatabaseController();
+    parentId= await petparentdatabaseController.addParent(parent);
+  }
+    void addPet()async{
+
+    Pet pet=Pet(
+      name: PetInfo().petNameController.text,
+      gender: PetInfo().selectedGender!,
+      type: PetInfo().selectedPetType!,
+      weight: PetInfo().weightController.text,      
+      breed: PetInfo().selectedBreed!,
+      foodPreference: PetInfo().selectedFoodPref!,
+      profileImage: petprofileUrl!,
+      dateOfBirthday: PetInfo().selectedDOB!,
+
+    );
+    
+    PetparentdatabaseController petparentdatabaseController=PetparentdatabaseController();
+    parentId= await petparentdatabaseController.addPet(parentId!, pet);
+  }
+
+
+  Future<void> addParentAndPets() async {
+  PetparentdatabaseController controller = PetparentdatabaseController();
+
+  // 1️⃣ Add parent first and wait for the ID
+  Parent parent = Parent(
+    name: name,
+    email: email!,
+    address: address,
+    state: state,
+    city: city,
+    userType: userType,
+    parentProfileImage: petParentprofileUrl!,
+  );
+
+  String newParentId = await controller.addParent(parent);
+
+  // 2️⃣ Add each pet under that parent
+  for (var petInfo in pets) {
+    Pet pet = Pet(
+      name: petInfo.petNameController.text,
+      gender: petInfo.selectedGender!,
+      type: petInfo.selectedPetType!,
+      weight: petInfo.weightController.text,
+      breed: petInfo.selectedBreed!,
+      foodPreference: petInfo.selectedFoodPref!,
+      profileImage: petprofileUrl!,
+      dateOfBirthday: petInfo.selectedDOB!,
+    );
+
+    await controller.addPet(newParentId, pet);
+  }
+
+  parentId = newParentId; // save for later if needed
+}
+
 }
