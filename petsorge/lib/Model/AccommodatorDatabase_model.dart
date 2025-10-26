@@ -3,6 +3,7 @@ import 'dart:convert';
 class Accommodator {
   
   final String email;
+  final String accName;
   final String password;
   final String experience;
   final String availableServices;
@@ -20,6 +21,7 @@ class Accommodator {
 
   Accommodator({
     required this.email,
+    required this.accName,
     required this.password,
     required this.experience,
     required this.availableServices,
@@ -37,6 +39,7 @@ class Accommodator {
   Map<String, dynamic> toMap(){
     return {
       "email": email,
+      "accName":accName,
       "password": password,
       "experience": experience,
       "availableServices": availableServices,

@@ -181,6 +181,7 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
             Padding(
               padding: const EdgeInsets.only(bottom: 18),
               child: TextFormField(
+                
                 controller: experienceController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
@@ -522,6 +523,7 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
     profileUrl = await getProfileImageurl();
     facilityPhotoUrl = await getFacilityImageurl();
     Accommodator acc = Accommodator(
+      accName: name,
       email: email!, 
       password: password!, 
       experience: experienceController.text.trim(), 

@@ -36,7 +36,7 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
 
   File? profileImage;
   File? petImage;
-     String? email=SignUpPart1ViewState.sharedEmail;
+  String? email=SignUpPart1ViewState.sharedEmail;
   String? password=SignUpPart1ViewState.sharedPassword;
   String name=SignUpPart1ViewState.sharedName!;
   String address=SignUpPart1ViewState.sharedAddress!;
@@ -183,7 +183,7 @@ class _PetParentsignupViewState extends State<PetParentsignupView>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context){
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(

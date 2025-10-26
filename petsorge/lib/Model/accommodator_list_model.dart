@@ -1,12 +1,12 @@
 // accommodator_list_model.dart
-class Accommodator {
+class AccommodatorListModel {
   final String name;
   final String type;
   final double rating;
   final String distance;
   final String image;
 
-  Accommodator({
+  AccommodatorListModel({
     required this.name,
     required this.type,
     required this.rating,

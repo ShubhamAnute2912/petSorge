@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:superx/Model/doctorBookingDatabase.dart';
+import 'package:superx/Model/doctorFetchList.dart';
+import 'package:superx/View/SignUpScreen_Part1_View.dart';
+import 'package:superx/View/doctorview_View.dart';
 
 class DoctorDetailScreen extends StatefulWidget {
-  const DoctorDetailScreen({super.key});
+
+  final Doctorfetchlist dc;
+  const DoctorDetailScreen({super.key, required this.dc});
 
   @override
   State<DoctorDetailScreen> createState() => _DoctorDetailScreenState();
@@ -85,8 +91,11 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
     );
   }
 
+  // final _controller = 
+
   @override
   Widget build(BuildContext context) {
+    final doctor = widget.dc;
     final formattedDate = DateFormat('MMMM, yyyy').format(selectedDate);
 
     return Scaffold(
@@ -130,7 +139,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.network(
-                          'https://randomuser.me/api/portraits/women/44.jpg',
+                          doctor.imageUrl,
                           height: 180,
                           width: double.infinity,
                           fit: BoxFit.cover,
@@ -138,8 +147,8 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      const Text(
-                        "Dr. Anna Jhonason",
+                       Text(
+                        doctor.name,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -155,23 +164,23 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _infoCard("Experience", "11 years"),
-                          _infoCard("Price", "\$250"),
+                          _infoCard("Experience", doctor.experienceYears),
+                          _infoCard("Price", "350rs"),
                           _infoCard("Location", "2.5 Km"),
                         ],
                       ),
                       const SizedBox(height: 20),
 
                       const Text(
-                        "About",
+                        "Clinic Name",
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: textColor),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        "Dr. Maria Nailis is a highly experienced veterinarian with 11 years of dedicated practice, showcasing a professional and caring attitude toward pets.",
+                      Text(
+                        doctor.clinicName,
                         style: TextStyle(color: secondaryColor),
                       ),
                       const SizedBox(height: 24),
@@ -299,6 +308,8 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
       );
       return;
     }
+
+    // addAppointment();
 
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -439,4 +450,14 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
       ),
     );
   }
+
+  // addAppointment(){
+  //   Doctorbookingdatabase(
+  //     from: SignUpPart1ViewState.sharedName!,
+  //     time: selectedTime!,
+  //     to: ,
+  //     date: ,
+  //     petBreed: ,
+  //     priority: descriptionController.text);
+  // }
 }

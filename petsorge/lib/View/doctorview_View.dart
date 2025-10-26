@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:superx/Model/doctorFetchList.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
 import '../Controller/doctorview_Controller.dart';
 import 'package:superx/View/doctorDetailScreen_View.dart';
 
-void main() => runApp(const DoctorViewApp());
 
 class DoctorViewApp extends StatelessWidget {
   static const Color primaryColor = Color(0xFFF7B267);
@@ -35,14 +35,15 @@ class DoctorViewApp extends StatelessWidget {
   }
 }
 
-class MultiDoctor extends StatelessWidget {
+class MultiDoctor extends StatelessWidget{
   const MultiDoctor({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context){
     final controller = Provider.of<DoctorController>(context);
 
     return Scaffold(
+
       backgroundColor: DoctorController.backgroundColor,
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
@@ -76,15 +77,7 @@ class MultiDoctor extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Location
-              Row(
-                children: const [
-                  Icon(Icons.location_on, color: DoctorController.primaryColor),
-                  SizedBox(width: 8),
-                  Text("London, UK",
-                      style: TextStyle(fontSize: 16, color: DoctorController.textColor)),
-                ],
-              ),
-              const SizedBox(height: 16),
+              
 
               // Banner
               Container(
@@ -169,7 +162,7 @@ class MultiDoctor extends StatelessWidget {
               Expanded(
                 child: ListView.builder(
                   itemCount: controller.doctors.length,
-                  itemBuilder: (context, index) {
+                  itemBuilder: (context, index){
                     final doc = controller.doctors[index];
                     return _doctorCard(context, doc);
                   },
@@ -208,18 +201,18 @@ class MultiDoctor extends StatelessWidget {
     );
   }
 
-  Widget _doctorCard(BuildContext context, doc) {
+  Widget _doctorCard(BuildContext context, Doctorfetchlist doc) {
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => const DoctorDetailScreen()));
+            builder: (context) => DoctorDetailScreen(dc: doc)));
       },
       child: Card(
         margin: const EdgeInsets.symmetric(vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         elevation: 2,
         child: ListTile(
-          leading: CircleAvatar(radius: 28, backgroundImage: NetworkImage(doc.image)),
+          leading: CircleAvatar(radius: 28, backgroundImage: NetworkImage(doc.imageUrl)),
           title: Text(doc.name,
               style: const TextStyle(
                   fontWeight: FontWeight.bold,
@@ -227,7 +220,7 @@ class MultiDoctor extends StatelessWidget {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(doc.specialty,
+              Text(doc.specialization,
                   style: const TextStyle(color: DoctorController.secondaryColor)),
               const SizedBox(height: 4),
               Row(
@@ -235,12 +228,12 @@ class MultiDoctor extends StatelessWidget {
                   const Icon(Icons.star,
                       color: DoctorController.primaryColor, size: 16),
                   const SizedBox(width: 4),
-                  Text("${doc.rating}",
+                  Text("4.2",
                       style: const TextStyle(color: DoctorController.textColor)),
                   const SizedBox(width: 16),
                   const Icon(Icons.location_on, color: Colors.grey, size: 16),
                   const SizedBox(width: 4),
-                  Text(doc.distance,
+                  Text("22",
                       style: const TextStyle(color: DoctorController.textColor)),
                 ],
               ),

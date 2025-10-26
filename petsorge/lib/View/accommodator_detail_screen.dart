@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:superx/Model/accommodator_list_model.dart' hide Accommodator;
+//import 'package:superx/Model/accommodator_list_model.dart' hide Accommodator;
 import 'package:superx/Model/accommodator.dart';
-import '../controller/accommodator_controller.dart';
+import 'package:superx/Model/fetchAccommodatorList.dart';
+import '../Controller/accommodator_controller.dart';
 
 class AccommodatorDetailScreen extends StatefulWidget {
-  final Accommodator accommodator;
+  final fetchAccommodatorList accommodator;
 
   const AccommodatorDetailScreen( {super.key, required this.accommodator});
 
@@ -100,7 +101,7 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _infoCard("Price", "₹${accommodator.pricePerNight}/night"),
+                          //_infoCard("Price", "₹${accommodator.pricePerNight}/night"),
                           _infoCard("Distance", "${accommodator.distance} Km"),
                           _infoCard("Rating", "${accommodator.rating} ⭐"),
                         ],
@@ -112,11 +113,11 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        accommodator.description,
-                        style: const TextStyle(color: secondaryColor),
-                      ),
-                      const SizedBox(height: 24),
+                      // Text(
+                      //   accommodator.description,
+                      //   style: const TextStyle(color: secondaryColor),
+                      // ),
+                      // const SizedBox(height: 24),
 
                       // Available Days
                       Row(
@@ -137,14 +138,14 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 12),
 
                       Wrap(
                         spacing: 10,
                         children: accommodator.availableDays.map((day) {
                           return ChoiceChip(
-                            label: Text(
-                              day,
+                            label: Text( day,
                               style: TextStyle(
                                 color: selectedDay == day ? Colors.white : textColor,
                               ),
@@ -156,6 +157,7 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                           );
                         }).toList(),
                       ),
+
                       const SizedBox(height: 24),
 
                       const Text(
@@ -182,19 +184,7 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Buttons
-                      ElevatedButton(
-                        onPressed: () => _controller.seeLocation(context, accommodator),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: secondaryColor,
-                          foregroundColor: textColor,
-                          minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text("See Location"),
-                      ),
+                      
                       const SizedBox(height: 12),
                  ElevatedButton(
                   onPressed: () {

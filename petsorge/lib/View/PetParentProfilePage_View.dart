@@ -3,7 +3,6 @@ import 'package:superx/View/EditPetProfilePage_View.dart';
 import 'package:superx/View/EditUserProfile_View.dart';
 import 'package:superx/View/LoginScreen_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
-import 'package:superx/View/accommodator_list_view.dart';
 import 'package:superx/View/doctorview_View.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
 import 'package:superx/View/trainerview_View.dart';

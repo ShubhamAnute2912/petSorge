@@ -20,7 +20,8 @@ class SplashScreen extends StatelessWidget {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
                 builder: (context) {
-              return PetParentHomeScreen();
+              //return PetParentHomeScreen();
+              return OnboardingScreen();
           },
       ),
     );
