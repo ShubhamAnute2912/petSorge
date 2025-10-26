@@ -1,9 +1,9 @@
-// accommodator_list_view.dart
+// accommodator_list_view.dart - FIXED
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:superx/Controller/accommodator_list_controller.dart';
 import 'package:superx/Model/accommodator_list_model.dart';
-import 'package:superx/Model/accommodator.dart' hide Accommodator;
+import 'package:superx/Model/accommodator.dart';
 import 'package:superx/View/accommodator_detail_screen.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
@@ -24,6 +24,62 @@ class AccommodatorListView extends StatelessWidget {
 class AccommodatorHomeScreen extends StatelessWidget {
   const AccommodatorHomeScreen({super.key});
 
+  // Helper method to build the Accommodator Card
+  Widget _accommodatorCard(
+    BuildContext context,
+    AccommodatorListController controller,
+    Accommodator acc,
+  ) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AccommodatorDetailScreen(accommodator: acc),
+          ),
+        );
+      },
+      child: Card(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 2,
+        child: ListTile(
+          leading: CircleAvatar(
+            radius: 28,
+            backgroundImage: NetworkImage(acc.imageUrl),
+          ),
+          title: Text(
+            acc.name,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: controller.textColor,
+            ),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(acc.type, style: TextStyle(color: controller.secondaryColor)),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Icon(Icons.star, color: controller.primaryColor, size: 16),
+                  const SizedBox(width: 4),
+                  Text("${acc.rating}",
+                      style: TextStyle(color: controller.textColor)),
+                  const SizedBox(width: 16),
+                  const Icon(Icons.location_on, color: Colors.grey, size: 16),
+                  const SizedBox(width: 4),
+                  Text("${acc.distance} km",
+                      style: TextStyle(color: controller.textColor)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Provider.of<AccommodatorListController>(context);
@@ -38,7 +94,7 @@ class AccommodatorHomeScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 16),
 
-              // Banner
+              // Banner (Unchanged)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -65,7 +121,7 @@ class AccommodatorHomeScreen extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              // Search Field
+              // Search Field (Unchanged)
               TextField(
                 onSubmitted: controller.onSearch,
                 decoration: InputDecoration(
@@ -83,7 +139,7 @@ class AccommodatorHomeScreen extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              // Header
+              // Header (Unchanged)
               Text(
                 "Nearby Accommodators",
                 style: TextStyle(
@@ -94,13 +150,13 @@ class AccommodatorHomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
-              // List of accommodators
+              // List of accommodators (FIXED: Card implementation)
               Expanded(
                 child: ListView.builder(
                   itemCount: controller.accommodators.length,
                   itemBuilder: (context, index) {
                     final acc = controller.accommodators[index];
-                    return _accommodatorCard(context, controller, acc);
+                    return _accommodatorCard(context, controller, acc); // ✅ Fixed to return the card
                   },
                 ),
               ),
@@ -109,16 +165,16 @@ class AccommodatorHomeScreen extends StatelessWidget {
         ),
       ),
 
-      // Bottom Navigation
+      // Bottom Navigation (RESTORED ORIGINAL LOGIC)
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: controller.selectedIndex,
-        onTap: controller.onBottomNavTap,
+        onTap: controller.onBottomNavTap, // Note: onTap is still called, but the IconButton's onTap overrides icon behavior
         selectedItemColor: controller.primaryColor,
         unselectedItemColor: Colors.grey,
         items: [
           BottomNavigationBarItem(
-            icon: IconButton(
+            icon: IconButton( // 🔴 RESTORED: IconButton for navigation
               icon: const Icon(Icons.home_filled),
               onPressed: () {
                 Navigator.of(context).pushReplacement(MaterialPageRoute(
@@ -132,7 +188,7 @@ class AccommodatorHomeScreen extends StatelessWidget {
             label: 'Search',
           ),
           BottomNavigationBarItem(
-            icon: IconButton(
+            icon: IconButton( // 🔴 RESTORED: IconButton for navigation
               icon: const Icon(Icons.notifications_rounded),
               onPressed: () {
                 Navigator.of(context).push(MaterialPageRoute(
@@ -143,7 +199,7 @@ class AccommodatorHomeScreen extends StatelessWidget {
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
-            icon: IconButton(
+            icon: IconButton( // 🔴 RESTORED: IconButton for navigation
               icon: const Icon(Icons.person_rounded),
               onPressed: () {
                 Navigator.of(context).push(MaterialPageRoute(
@@ -156,60 +212,4 @@ class AccommodatorHomeScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget _accommodatorCard(BuildContext context, AccommodatorListController controller, Accommodator acc) {
-  return GestureDetector(
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => AccommodatorDetailScreen(accommodator: acc),
-        ),
-      );
-    },
-    child: Card(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 2,
-      child: ListTile(
-        leading: CircleAvatar(
-          radius: 28,
-          backgroundImage: NetworkImage(acc.imageUrl),
-        ),
-        title: Text(
-          acc.name,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: controller.textColor,
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(acc.type, style: TextStyle(color: controller.secondaryColor)),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Icon(Icons.star, color: controller.primaryColor, size: 16),
-                const SizedBox(width: 4),
-                Text("${acc.rating}", style: TextStyle(color: controller.textColor)),
-                const SizedBox(width: 16),
-                const Icon(Icons.location_on, color: Colors.grey, size: 16),
-                const SizedBox(width: 4),
-                Text("${acc.distance} km", style: TextStyle(color: controller.textColor)),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
-
-  
-}
-
-}
-
-
-
