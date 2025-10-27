@@ -10,8 +10,10 @@ class AuthModel {
   }
 
   
-  Future<void> login(String email, String password) async {
-    await _auth.signInWithEmailAndPassword(email: email, password: password);
+  Future<UserCredential> login(String email, String password) async {
+    
+    UserCredential userCredential=await _auth.signInWithEmailAndPassword(email: email, password: password);
+    return userCredential;
   }
 
 

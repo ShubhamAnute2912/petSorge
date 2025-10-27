@@ -31,16 +31,21 @@ class AccommodatorListController extends ChangeNotifier {
       accommodators = snapshot.docs.map((doc){
         final data = doc.data();
         return fetchAccommodatorList(
+          isVerified: data['isVerified'],
+
           availableDays:daysOfWeek,
-          availableTimes: List<String>.from(data['availableTimeSlots'] ?? []),
+          availableTimes: List<String>.from(data['availableTimeSlots']),
           name: data['accName'],
           experienceYears: data['experience'],
           type: data['availableServices'],
           imageUrl: data['profileImageUrl'],
-           rating: 4.5,
-           distance: 2.0,
+          rating: 4.5,
+          distance: 2.0,
+
         );
       }).toList();
+
+      debugPrint(accommodators as String?);
       log("fetch done");
     } catch (e) {
       debugPrint("Error fetching accommodators: $e");

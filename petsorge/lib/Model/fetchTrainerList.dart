@@ -4,7 +4,7 @@ class fetchTrainerList {
   final String imageUrl;
   final double rating;
   final double distance;
-  final int experienceYears;
+  final String experienceYears;
 
   fetchTrainerList({
     required this.name,

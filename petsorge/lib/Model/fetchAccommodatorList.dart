@@ -10,10 +10,12 @@ class fetchAccommodatorList {
   final double rating;
   final List<String> availableDays;
   final List<String> availableTimes;
+  final bool isVerified;
 
   fetchAccommodatorList({
     
     required this.name,
+    required this.isVerified,
     required this.type,
     required this.imageUrl,
     required this.experienceYears,

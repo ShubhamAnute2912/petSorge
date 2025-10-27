@@ -18,19 +18,20 @@ class TrainerListController extends ChangeNotifier {
     try {
       final snapshot = await _firestore.collection('Trainers').get();
 
-      trainers = snapshot.docs.map((doc) {
+      trainers = snapshot.docs.map((doc){
         final data = doc.data();
 
         return fetchTrainerList(
+          //trainerid: 
           name: data['name'] ?? 'Unknown',
-          specialty: data['specialty'] ?? 'Not specified',
-          imageUrl: data['profileImageUrl'] ?? '',
+          //userType: data['userType'],
+          specialty: data['expertiseArea'] ?? 'Not specified',
+          imageUrl: data['profileImage'] ?? '',
           experienceYears: data['experience'] ?? 0,
           rating: (data['rating'] ?? 4.5).toDouble(),
           distance: 2.0,
         );
       }).toList();
-      // String userType = 
 
       log("✅ Trainers fetched: ${trainers.length}");
     } catch (e) {

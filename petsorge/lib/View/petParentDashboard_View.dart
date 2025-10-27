@@ -306,12 +306,18 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                 : const AssetImage("assets/placeholder_pet.png")
                     as ImageProvider,
           ),
-          title: Text(
-            acc.name,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AccommodatorViewApp.textColor,
-            ),
+          title: Row(
+            children: [
+              Text(
+                acc.name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AccommodatorViewApp.textColor,
+                ),
+              ),
+              const SizedBox(width: 5),
+              (acc.isVerified)?Icon(Icons.verified_rounded,color: Colors.blue,size:17):Text(""),
+            ],
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
