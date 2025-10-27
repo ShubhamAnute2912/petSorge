@@ -143,11 +143,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
               ),
               const SizedBox(height: 24),
 
-<<<<<<< HEAD
               //_priceSummary(widget.accommodator.pricePerNight),
-=======
-              _priceSummary(widget.accommodator.pricePerNight),
->>>>>>> 440a3536ca9d68d71b6fa06d409281a416adf94c
               const SizedBox(height: 20),
 
               // --- Confirm Button ---
@@ -251,11 +247,8 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
         _petNameController.text.isEmpty ||
         _petDescriptionController.text.isEmpty ||
         _cardController.text.isEmpty) {
-<<<<<<< HEAD
 
           
-=======
->>>>>>> 440a3536ca9d68d71b6fa06d409281a416adf94c
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please fill all required fields")),
       );

@@ -30,6 +30,7 @@ class TrainerListController extends ChangeNotifier {
           distance: 2.0,
         );
       }).toList();
+      // String userType = 
 
       log("✅ Trainers fetched: ${trainers.length}");
     } catch (e) {
