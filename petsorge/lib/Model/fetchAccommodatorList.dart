@@ -8,6 +8,7 @@ class fetchAccommodatorList {
   //final double pricePerNight;
   final double distance; // in km
   final double rating;
+  final String uId;
   final List<String> availableDays;
   final List<String> availableTimes;
   final bool isVerified;
@@ -15,6 +16,7 @@ class fetchAccommodatorList {
   fetchAccommodatorList({
     
     required this.name,
+    required this.uId,
     required this.isVerified,
     required this.type,
     required this.imageUrl,

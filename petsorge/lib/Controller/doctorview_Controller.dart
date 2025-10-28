@@ -32,8 +32,8 @@ class DoctorController extends ChangeNotifier {
       doctors = doctorSnapshot.docs.map((doc) {
         final data = doc.data();
 
-
           return Doctorfetchlist(
+            uId: doc.id,
             name: data['name'], 
             imageUrl: data['profileImageUrl'], 
             experienceYears: data['experienceYears'], 
@@ -41,16 +41,6 @@ class DoctorController extends ChangeNotifier {
             clinicName: data['clinicName']
             );
           }).toList();
-
-      //   return Doctor(
-      //     name: data['name'] ?? 'Unknown Doctor',
-      //     specialty: data['specialty'] ?? 'General Veterinary',
-      //     rating: double.tryParse(data['rating']?.toString() ?? '') ?? 4.5,
-      //     distance: data['distance']?.toString() ?? '2 km',
-      //     image: data['profileImageUrl'] ??
-      //         'https://via.placeholder.com/150', // fallback image
-      //   );
-      // }).toList();
 
       isLoading = false;
       notifyListeners();

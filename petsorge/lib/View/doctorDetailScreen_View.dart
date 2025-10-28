@@ -1,7 +1,14 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:superx/Controller/fetchPetParentList.dart';
+import 'package:superx/Controller/firebaseAuthentication_controller.dart';
 import 'package:superx/Model/doctorBookingDatabase.dart';
 import 'package:superx/Model/doctorFetchList.dart';
+import 'package:superx/Model/fetchParent_Model.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 import 'package:superx/View/doctorview_View.dart';
 
@@ -91,7 +98,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
     );
   }
 
-  // final _controller = 
+  
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +254,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
 }
 
 class _BookingBottomSheet extends StatefulWidget {
+  late final Doctorfetchlist dc;
   @override
   State<_BookingBottomSheet> createState() => _BookingBottomSheetState();
 }
@@ -257,13 +265,17 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color textColor = Color(0xFF3A3A3A);
 
-  final TextEditingController descriptionController = TextEditingController();
-  final TextEditingController petBreedController = TextEditingController();
+  //TextEditingController descriptionController = TextEditingController();
+  TextEditingController petBreedController = TextEditingController();
+  TextEditingController appTypeController = TextEditingController();
 
   DateTime? selectedDate;
   String? selectedTime;
+  String? selectedPetId; // 🐶 to store selected pet ID
 
-  List<String> timeSlots = [
+  List<Map<String, dynamic>> pets = [];
+
+  final List<String> timeSlots = [
     "8 AM - 10 AM",
     "10 AM - 12 PM",
     "12 PM - 2 PM",
@@ -272,6 +284,58 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
     "6 PM - 8 PM",
   ];
 
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final AuthController _authController = AuthController();
+
+  @override
+  void initState() {
+    super.initState();
+    fetchParentPets();
+  }
+
+  /// 🐾 Fetch the parent UID & Pets subcollection
+  Future<void> fetchParentPets() async {
+    try {
+      User? currentUser = _authController.getuserinfo();
+      if (currentUser == null) {
+        log("No logged in user found");
+        return;
+      }
+
+      // Find the parent document where email or uid matches
+      QuerySnapshot parentSnapshot = await _firestore
+          .collection("Parents")
+          .where("email", isEqualTo: currentUser.email)
+          .get();
+
+      if (parentSnapshot.docs.isEmpty) {
+        log("Parent not found");
+        return;
+      }
+
+      final parentDoc = parentSnapshot.docs.first;
+      final parentUid = parentDoc.id;
+
+      // Fetch nested pets
+      final petsSnapshot = await _firestore
+          .collection("Parents")
+          .doc(parentUid)
+          .collection("Pets")
+          .get();
+
+      setState(() {
+        pets = petsSnapshot.docs
+            .map((doc) => {"id": doc.id, ...doc.data() as Map<String, dynamic>})
+            .toList();
+      });
+
+      log("Fetched ${pets.length} pets for parent $parentUid");
+    } catch (e) {
+      log("Error fetching pets: $e");
+    }
+  }
+
+  /// 📅 Date Picker
   Future<void> _selectDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -291,34 +355,63 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
         );
       },
     );
-    if (picked != null) {
-      setState(() {
-        selectedDate = picked;
-      });
-    }
+    if (picked != null) setState(() => selectedDate = picked);
   }
 
-  void _bookAppointment() {
-    if (descriptionController.text.isEmpty ||
-        petBreedController.text.isEmpty ||
+  /// 🩺 Book Appointment
+  Future<void> _bookAppointment() async {
+    if (appTypeController.text.isEmpty ||
         selectedDate == null ||
-        selectedTime == null) {
+        selectedTime == null ||
+        selectedPetId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill all details")),
+        const SnackBar(content: Text("Please fill all details and select a pet")),
       );
-      return;
+      log(
+        ' $selectedPetId yyy'
+        
+        +"$selectedDate"+"$selectedTime"
+      );
+    
     }
 
-    // addAppointment();
+    try {
 
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          "Appointment booked for ${DateFormat('dd MMM yyyy').format(selectedDate!)} at $selectedTime",
-        ),
-      ),
-    );
+      User? currentUser = _authController.getuserinfo();
+      log("${currentUser!.email}");
+      if (currentUser == null) return;
+
+      log("$currentUser");
+
+      QuerySnapshot parentSnapshot = await _firestore
+          .collection("Parents")
+          .where("email", isEqualTo: currentUser.email)
+          .get();
+
+      if (parentSnapshot.docs.isEmpty) return;
+
+      final parentDoc = parentSnapshot.docs.first;
+      final parentUid = parentDoc.id;
+
+      await _firestore.collection("Appointments").add({
+        "fromParentId": parentUid,
+        "petId": selectedPetId,
+        "appointmentType": appTypeController.text,
+        "petBreed": petBreedController.text,
+        "appType": appTypeController.text,
+        "date": DateFormat('yyyy-MM-dd').format(selectedDate!),
+        "time": selectedTime,
+        "timeStamp": Timestamp.now(),
+        "isAccepted": false, // ✅ new field
+      });
+
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Appointment booked successfully!")),
+      );
+    } catch (e) {
+      log("Error booking appointment: $e");
+    }
   }
 
   @override
@@ -354,37 +447,82 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
             ),
             const SizedBox(height: 20),
 
-            // Description
+            // Appointment Type
             TextField(
-              controller: descriptionController,
+              controller: appTypeController,
               decoration: InputDecoration(
-                labelText: "Appointment Type (e.g. Serious, Normal, Checkup)",
+                labelText: "Appointment Type",
                 filled: true,
                 fillColor: const Color(0xFFFFF1E0),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  borderSide: BorderSide.none,
-                ),
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none),
               ),
             ),
             const SizedBox(height: 16),
 
-            // Pet Breed
-            TextField(
-              controller: petBreedController,
-              decoration: InputDecoration(
-                labelText: "Pet Breed",
-                filled: true,
-                fillColor: const Color(0xFFFFF1E0),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
+            // 🐶 Pet Selection
+            const Text("Select Pet",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: textColor, fontSize: 16)),
+            const SizedBox(height: 10),
+
+            pets.isEmpty
+                ? const Center(child: Text("No pets found"))
+                : Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: pets.map((pet) {
+                      final isSelected = selectedPetId == pet["id"];
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedPetId = pet["id"];
+                            petBreedController.text = pet["breed"] ?? "";
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          width: 120,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? primaryColor.withOpacity(0.8)
+                                : backgroundColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                                color: isSelected
+                                    ? primaryColor
+                                    : Colors.grey.shade400),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                pet["name"] ?? "Unnamed",
+                                style: TextStyle(
+                                  color:
+                                      isSelected ? Colors.white : textColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                pet["breed"] ?? "",
+                                style: TextStyle(
+                                    color: isSelected
+                                        ? Colors.white70
+                                        : Colors.grey.shade700,
+                                    fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+
             const SizedBox(height: 16),
 
-            // Date Picker
+            // Date
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -392,27 +530,22 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
                   selectedDate == null
                       ? "Select Date"
                       : DateFormat('dd MMM yyyy').format(selectedDate!),
-                  style: const TextStyle(
-                      fontSize: 16, color: textColor, fontWeight: FontWeight.w500),
+                  style: const TextStyle(fontSize: 16, color: textColor),
                 ),
                 IconButton(
                   onPressed: _selectDate,
                   icon: const Icon(Icons.calendar_month, color: primaryColor),
-                )
+                ),
               ],
             ),
-            const SizedBox(height: 12),
 
-            // Time Slots
-            const Text(
-              "Select Time Slot",
-              style: TextStyle(
-                  fontWeight: FontWeight.w600, color: textColor, fontSize: 16),
-            ),
+            const SizedBox(height: 12),
+            const Text("Select Time Slot",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: textColor, fontSize: 16)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
               children: timeSlots.map((slot) {
                 final selected = selectedTime == slot;
                 return ChoiceChip(
@@ -420,19 +553,15 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
                       style: TextStyle(
                           color: selected ? Colors.white : textColor)),
                   selected: selected,
-                  selectedColor: primaryColor.withOpacity(0.8),
+                  selectedColor: primaryColor,
                   onSelected: (value) {
-                    setState(() {
-                      selectedTime = value ? slot : null;
-                    });
+                    setState(() => selectedTime = value ? slot : null);
                   },
                 );
               }).toList(),
             ),
-
             const SizedBox(height: 24),
 
-            // Booking Button
             ElevatedButton(
               onPressed: _bookAppointment,
               style: ElevatedButton.styleFrom(
@@ -450,14 +579,4 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
       ),
     );
   }
-
-  // addAppointment(){
-  //   Doctorbookingdatabase(
-  //     from: SignUpPart1ViewState.sharedName!,
-  //     time: selectedTime!,
-  //     to: ,
-  //     date: ,
-  //     petBreed: ,
-  //     priority: descriptionController.text);
-  // }
 }

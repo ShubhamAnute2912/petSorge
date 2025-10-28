@@ -14,7 +14,7 @@ import 'package:superx/View/petParentDashboard_View.dart';
 
 class AuthController {
   static final AuthModel _authModel = AuthModel();
-   String? userEmail;
+   static String? userEmail;
   
 
   Future<UserCredential> handleSignUp(String email, String password) async {

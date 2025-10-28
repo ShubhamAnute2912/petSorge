@@ -21,10 +21,12 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
   late AnimationController _controller;
   late Animation<Offset> _animation;
   final LoginController _loginController = LoginController();
-  TextEditingController  emailController = TextEditingController();
-  TextEditingController passwordController= TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
   AuthController authController = AuthController();
-  late User? user=authController.getuserinfo();
+  late User? user = authController.getuserinfo();
+
+  bool _isPasswordVisible = false; // 👁️ Added for toggle functionality
 
   @override
   void initState() {
@@ -51,27 +53,38 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
     _loginController.dispose();
     super.dispose();
   }
- // AuthController authController = AuthController();
-  void login()async{
-   try {
-    await authController.handleLogin(emailController.text.trim(),passwordController.text.trim());
-     //Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context)=>PetParentHomeScreen()),(route)=>false);
-    await authController.getUserTypeNavigation(context: context);
 
-     showSimpleDialog(context,message: "login Successfull" ,);
-                            
-     
-   } on FirebaseAuthException catch(e) {
-      if(e.code.toString()=="invalid-email"){
-         showSimpleDialog(context,message: "Enter valid email id" ,title: "Error");
-      }else if(e.code.toString()=="invalid-password"){
-         showSimpleDialog(context,message: "Enter valid password",title: "Error" );
-      }else if(e.code.toString()=="invalid-password"){
-         showSimpleDialog(context,message: "Enter valid password" ,title: "Error");
-         }else{
-           showSimpleDialog(context,message: "Enter valid Details",title: "Error" );
-         }
-   }
+  void login() async {
+    try {
+      await authController.handleLogin(
+          emailController.text.trim(), passwordController.text.trim());
+      await authController.getUserTypeNavigation(context: context);
+
+      showSimpleDialog(
+        context,
+        message: "login Successfull",
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code.toString() == "invalid-email") {
+        showSimpleDialog(
+          context,
+          message: "Enter valid email id",
+          title: "Error",
+        );
+      } else if (e.code.toString() == "invalid-password") {
+        showSimpleDialog(
+          context,
+          message: "Enter valid password",
+          title: "Error",
+        );
+      } else {
+        showSimpleDialog(
+          context,
+          message: "Enter valid Details",
+          title: "Error",
+        );
+      }
+    }
   }
 
   @override
@@ -95,152 +108,188 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
             child: SlideTransition(
               position: _animation,
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(30)),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 30),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 25, vertical: 30),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.35),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(30)),
                       border: Border.all(color: Colors.white.withOpacity(0.2)),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Center(
-                          child: Text(
-                            "Welcome Back ",
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-
-                        /// ✉️ Email Field
-                        TextField(
-                          controller: emailController,
-                          decoration: const InputDecoration(
-                            labelText: "Email",
-                            labelStyle: TextStyle(color: Colors.white),
-                            prefixIcon: Icon(Icons.email_outlined, color: Colors.white),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        /// 🔒 Password Field
-                        TextField(
-                          controller: passwordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: "Password",
-                            labelStyle: TextStyle(color: Colors.white),
-                            prefixIcon: Icon(Icons.lock_outline, color: Colors.white),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 30),
-
-                        /// 🔘 Login Button
-                        Center(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 100,
-                                vertical: 15,
-                              ),
-                              elevation: 5,
-                            ),
-                            onPressed: (){ 
-                              login();
-                             
-                            },
-                            child: const Text(
-                              "Login",
-                              style: TextStyle(fontSize: 18, color: Colors.black),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        /// 🔽 OR Divider
-                        Row(
-                          children: const [
-                            Expanded(child: Divider(color: Colors.white, thickness: 1)),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8),
-                              child: Text("OR", style: TextStyle(color: Colors.white)),
-                            ),
-                            Expanded(child: Divider(color: Colors.white, thickness: 1)),
-                          ],
-                        ),
-
-                        const SizedBox(height: 15),
-
-                        /// 🟤 Alternative Login Options
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircleAvatar(
-                              radius: 25,
-                              backgroundColor: Colors.white,
-                              child: IconButton(
-                                icon: const FaIcon(FontAwesomeIcons.google, color: Colors.blue),
-                                onPressed: () {},
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Center(
+                            child: Text(
+                              "Welcome Back ",
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
                             ),
-                            const SizedBox(width: 25),
-                            CircleAvatar(
-                              radius: 25,
-                              backgroundColor: Colors.white,
-                              child: IconButton(
-                                icon: const Icon(Icons.phone_android, color: Colors.green),
-                                onPressed: () {},
+                          ),
+                          const SizedBox(height: 25),
+
+                          /// ✉️ Email Field
+                          TextField(
+                            controller: emailController,
+                            decoration: const InputDecoration(
+                              labelText: "Email",
+                              labelStyle: TextStyle(color: Colors.white),
+                              prefixIcon:
+                                  Icon(Icons.email_outlined, color: Colors.white),
+                              enabledBorder: UnderlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white),
+                              ),
+                              focusedBorder: UnderlineInputBorder(
+                                borderSide:
+                                    BorderSide(color: Colors.white, width: 2),
                               ),
                             ),
-                          ],
-                        ),
-                        //const SizedBox(height: 10),
+                          ),
+                          const SizedBox(height: 20),
 
-                        /// 🧾 Forgot Password
-                        Center(
-                          child: TextButton(
-                            onPressed: () {},
-                            child: const Text(
-                              "Forgot Password?",
-                              style: TextStyle(color: Colors.white),
+                          /// 🔒 Password Field with Eye Icon 👁️
+                          TextField(
+                            controller: passwordController,
+                            obscureText: !_isPasswordVisible,
+                            decoration: InputDecoration(
+                              labelText: "Password",
+                              labelStyle:
+                                  const TextStyle(color: Colors.white),
+                              prefixIcon: const Icon(Icons.lock_outline,
+                                  color: Colors.white),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _isPasswordVisible
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
+                                  color: Colors.white,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _isPasswordVisible = !_isPasswordVisible;
+                                  });
+                                },
+                              ),
+                              enabledBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white),
+                              ),
+                              focusedBorder: const UnderlineInputBorder(
+                                borderSide:
+                                    BorderSide(color: Colors.white, width: 2),
+                              ),
                             ),
                           ),
-                        ),
 
-                        Center(
-                          child: GestureDetector(
-                            child: Text("Don't have an account? Sign Up",style: TextStyle(color: Colors.white),),
-                            onTap: (){Navigator.of(context).push(MaterialPageRoute(builder: (context)=>SignUpPart1View()));},),
-                        ),
+                          const SizedBox(height: 30),
 
-                      ],
+                          /// 🔘 Login Button
+                          Center(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 100,
+                                  vertical: 15,
+                                ),
+                                elevation: 5,
+                              ),
+                              onPressed: () {
+                                FocusScope.of(context).unfocus();
+                                login();
+                              },
+                              child: const Text(
+                                "Login",
+                                style: TextStyle(
+                                    fontSize: 18, color: Colors.black),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          /// 🔽 OR Divider
+                          Row(
+                            children: const [
+                              Expanded(
+                                  child: Divider(
+                                      color: Colors.white, thickness: 1)),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                child: Text("OR",
+                                    style: TextStyle(color: Colors.white)),
+                              ),
+                              Expanded(
+                                  child: Divider(
+                                      color: Colors.white, thickness: 1)),
+                            ],
+                          ),
+
+                          const SizedBox(height: 15),
+
+                          /// 🟤 Alternative Login Options
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundColor: Colors.white,
+                                child: IconButton(
+                                  icon: const FaIcon(FontAwesomeIcons.google,
+                                      color: Colors.blue),
+                                  onPressed: () {},
+                                ),
+                              ),
+                              const SizedBox(width: 25),
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundColor: Colors.white,
+                                child: IconButton(
+                                  icon: const Icon(Icons.phone_android,
+                                      color: Colors.green),
+                                  onPressed: () {},
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+
+                          /// 🧾 Sign Up Link
+                          Center(
+                            child: GestureDetector(
+                              child: RichText(
+      text: const TextSpan(
+        style: TextStyle(color: Colors.white, fontSize: 14),
+        children: [
+          TextSpan(text: "Don't have an account? "),
+          TextSpan(
+            text: "Sign Up",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    ),
+                              onTap: () {
+                                Navigator.of(context).push(MaterialPageRoute(
+                                    builder: (context) => SignUpPart1View()));
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

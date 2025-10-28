@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:superx/Controller/fetchAppointment_controller.dart';
 import '../Model/DoctorHomeScreen_Model.dart';
 
 class DoctorHomeController extends ChangeNotifier {
@@ -8,6 +9,8 @@ class DoctorHomeController extends ChangeNotifier {
   static const Color textColor = Color(0xFF3A3A3A);
 
   int selectedIndex = 0;
+  FetchAppointmentController fetchAppointmentController = FetchAppointmentController();
+ 
 
   // Later this can come from Firebase or API
   List<Appointment> appointments = [

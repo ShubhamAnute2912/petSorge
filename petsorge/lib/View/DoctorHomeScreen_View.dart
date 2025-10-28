@@ -119,7 +119,9 @@ class DoctorHomeScreen extends StatelessWidget {
               onTap: controller.onBottomNavTap,
               items:[
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
+            icon: IconButton(icon: Icon(Icons.home_filled),
+            onPressed: (){
+              },),
             label: 'Home',
           ),
           BottomNavigationBarItem(

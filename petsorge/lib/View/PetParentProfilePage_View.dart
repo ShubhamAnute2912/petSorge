@@ -20,6 +20,7 @@ class _PetParentProfilePageState extends State<PetParentProfilePage> {
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color secondaryColor = Color(0xFFDAB49D);
   static const Color backgroundColor = Color(0xFFFFF8F0);
+  static const Color backBottomColor = const Color(0xFFFFEBD2);
   static const Color textColor = Color(0xFF3A3A3A);
 
   int _selectedIndex = 3; // Profile tab active
@@ -208,6 +209,7 @@ class _PetParentProfilePageState extends State<PetParentProfilePage> {
 
       // 🐾 Themed Bottom Navigation Bar (same as HomeScreen)
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: backBottomColor,
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
         selectedItemColor: primaryColor,

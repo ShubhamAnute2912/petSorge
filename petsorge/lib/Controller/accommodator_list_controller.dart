@@ -27,12 +27,13 @@ class AccommodatorListController extends ChangeNotifier {
   Future<void> fetchAccommodators() async {
     try {
       final snapshot = await _firestore.collection('Accommodators').get();
+      
 
-      accommodators = snapshot.docs.map((doc){
+      accommodators = snapshot.docs.map((doc){        
         final data = doc.data();
         return fetchAccommodatorList(
           isVerified: data['isVerified'],
-
+          uId: doc.id,          
           availableDays:daysOfWeek,
           availableTimes: List<String>.from(data['availableTimeSlots']),
           name: data['accName'],

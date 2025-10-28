@@ -1,18 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:superx/Controller/accommodator_list_controller.dart';
+import 'package:superx/Controller/trainer_list_controller.dart';
+import 'package:superx/Controller/doctorview_Controller.dart';
 import 'package:superx/Model/fetchAccommodatorList.dart';
+import 'package:superx/Model/fetchTrainerList.dart';
+import 'package:superx/Model/doctorFetchList.dart';
+import 'package:superx/View/TrainerDetailScreen.dart';
 import 'package:superx/View/accommodator_detail_screen.dart';
-import 'package:superx/View/accommodator_list_view.dart';
+import 'package:superx/View/doctorDetailScreen_View.dart';
 
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  Widget build(BuildContext context) {
+    // ✅ MultiProvider — provides all three controllers
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AccommodatorListController()..fetchAccommodators()),
+        ChangeNotifierProvider(create: (_) => TrainerListController()..fetchTrainers()),
+        ChangeNotifierProvider(create: (_) => DoctorController()..fetchDoctors()),
+      ],
+      child: const _SearchScreenBody(),
+    );
+  }
 }
 
-class _SearchScreenState extends State<SearchScreen>
+class _SearchScreenBody extends StatefulWidget {
+  const _SearchScreenBody();
+
+  @override
+  State<_SearchScreenBody> createState() => _SearchScreenBodyState();
+}
+
+class _SearchScreenBodyState extends State<_SearchScreenBody>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String query = '';
@@ -26,19 +48,30 @@ class _SearchScreenState extends State<SearchScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    Future.microtask(() {
-      Provider.of<AccommodatorListController>(context, listen: false)
-          .fetchAccommodators();
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<AccommodatorListController>(context);
-    final List<fetchAccommodatorList> filteredList = controller.accommodators
+    final accommodatorController = Provider.of<AccommodatorListController>(context);
+    final trainerController = Provider.of<TrainerListController>(context);
+    final doctorController = Provider.of<DoctorController>(context);
+
+    final filteredAccommodators = accommodatorController.accommodators
         .where((acc) =>
             acc.name.toLowerCase().contains(query.toLowerCase()) ||
             acc.type.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+
+    final filteredTrainers = trainerController.trainers
+        .where((t) =>
+            t.name.toLowerCase().contains(query.toLowerCase()) ||
+            t.specialty.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+
+    final filteredDoctors = doctorController.doctors 
+        .where((d) =>
+            d.name.toLowerCase().contains(query.toLowerCase()) ||
+            d.specialization.toLowerCase().contains(query.toLowerCase()))
         .toList();
 
     return Scaffold(
@@ -47,18 +80,18 @@ class _SearchScreenState extends State<SearchScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: const Text(
-          "Search Services 🐶",
+          "Search Accounts!",
           style: TextStyle(
               fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
         ),
-        centerTitle: true,
+        // centerTitle: true,
         iconTheme: const IconThemeData(color: textColor),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // 🔍 Search bar
+            // 🔍 Search Bar
             TextField(
               onChanged: (val) {
                 setState(() {
@@ -80,29 +113,29 @@ class _SearchScreenState extends State<SearchScreen>
 
             const SizedBox(height: 20),
 
-            // 📂 Category Tabs
+            // 📂 Tabs
             TabBar(
               controller: _tabController,
               indicatorColor: primaryColor,
               labelColor: primaryColor,
               unselectedLabelColor: Colors.grey,
               tabs: const [
-                Tab(text: "Accommodators"),
-                Tab(text: "Trainers"),
-                Tab(text: "Doctors"),
+                Tab(text: "Accommodators",icon: Icon(Icons.home_filled),),
+                Tab(text: "Trainers",icon: Icon(Icons.pets),),
+                Tab(text: "Doctors",icon: Icon(Icons.local_hospital),),
               ],
             ),
 
             const SizedBox(height: 12),
 
-            // 📋 Results
+            // 📋 Results per Tab
             Expanded(
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildResultList(context, filteredList, controller),
-                  _buildPlaceholder("Trainer results coming soon 🐕"),
-                  _buildPlaceholder("Doctor results coming soon 🩺"),
+                  _buildAccommodatorList(filteredAccommodators, accommodatorController),
+                  _buildTrainerList(filteredTrainers, trainerController),
+                  _buildDoctorList(filteredDoctors, doctorController),
                 ],
               ),
             ),
@@ -112,77 +145,83 @@ class _SearchScreenState extends State<SearchScreen>
     );
   }
 
-  Widget _buildPlaceholder(String text) {
-    return Center(
-      child: Text(
-        text,
-        style: const TextStyle(color: Colors.grey, fontSize: 16),
-      ),
-    );
+  // 🏠 Accommodators
+  Widget _buildAccommodatorList(
+      List<fetchAccommodatorList> list, AccommodatorListController controller) {
+    if (controller.isLoading) return const Center(child: CircularProgressIndicator());
+    if (list.isEmpty) return _buildPlaceholder("No Accommodators found.");
+    return _buildCommonList(list, (acc) => AccommodatorDetailScreen(accommodator: acc),
+        (acc) => acc.name, (acc) => acc.type, (acc) => acc.imageUrl,
+        rating: (acc) => acc.rating, distance: (acc) => acc.distance);
   }
 
-  Widget _buildResultList(BuildContext context,
-      List<fetchAccommodatorList> filteredList, AccommodatorListController controller) {
-    if (controller.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+  // 🐕 Trainers
+  Widget _buildTrainerList(List<fetchTrainerList> list, TrainerListController controller) {
+    if (controller.isLoading) return const Center(child: CircularProgressIndicator());
+    if (list.isEmpty) return _buildPlaceholder("No Trainers found.");
+    return _buildCommonList(list, (t) => TrainerDetailScreen(trainer: t),
+        (t) => t.name, (t) => t.specialty, (t) => t.imageUrl,
+        rating: (t) => t.rating, distance: (t) => t.distance);
+  }
 
-    if (filteredList.isEmpty) {
-      return const Center(
-        child: Text(
-          "No results found.",
-          style: TextStyle(color: Colors.grey, fontSize: 16),
-        ),
-      );
-    }
+  // 🩺 Doctors
+  Widget _buildDoctorList(List<Doctorfetchlist> list, DoctorController controller) {
+    if (controller.isLoading) return const Center(child: CircularProgressIndicator());
+    if (list.isEmpty) return _buildPlaceholder("No Doctors found.");
+    return _buildCommonList(list, (d) => DoctorDetailScreen(dc: d),
+        (d) => d.name, (d) => d.specialization, (d) => d.imageUrl,
+        rating: (d) => 4.5, distance: (d) => 2);
+  }
 
+  // 🌸 Common List Builder
+  Widget _buildCommonList<T>(
+    List<T> items,
+    Widget Function(T) detailScreen,
+    String Function(T) name,
+    String Function(T) subtitle,
+    String Function(T) imageUrl, {
+    required double Function(T) rating,
+    required double Function(T) distance,
+  }) {
     return ListView.builder(
-      itemCount: filteredList.length,
+      itemCount: items.length,
       itemBuilder: (context, index) {
-        final acc = filteredList[index];
+        final data = items[index];
         return GestureDetector(
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => AccommodatorDetailScreen(accommodator: acc),
-            ),
+            MaterialPageRoute(builder: (_) => detailScreen(data)),
           ),
           child: Card(
             margin: const EdgeInsets.symmetric(vertical: 8),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             elevation: 2,
             child: ListTile(
               leading: CircleAvatar(
                 radius: 28,
-                backgroundImage: acc.imageUrl.isNotEmpty
-                    ? NetworkImage(acc.imageUrl)
-                    : const AssetImage("assets/placeholder_pet.png")
-                        as ImageProvider,
+                backgroundImage: imageUrl(data).isNotEmpty
+                    ? NetworkImage(imageUrl(data))
+                    : const AssetImage("assets/placeholder_pet.png") as ImageProvider,
               ),
               title: Text(
-                acc.name,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: textColor),
+                name(data),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: textColor),
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(acc.type,
-                      style: const TextStyle(color: secondaryColor)),
+                  Text(subtitle(data), style: const TextStyle(color: secondaryColor)),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.star,
-                          color: primaryColor, size: 16),
+                      const Icon(Icons.star, color: primaryColor, size: 16),
                       const SizedBox(width: 4),
-                      Text("${acc.rating}",
+                      Text("${rating(data)}",
                           style: const TextStyle(color: textColor)),
                       const SizedBox(width: 16),
-                      const Icon(Icons.location_on,
-                          color: Colors.grey, size: 16),
+                      const Icon(Icons.location_on, color: Colors.grey, size: 16),
                       const SizedBox(width: 4),
-                      Text("${acc.distance} km",
+                      Text("${distance(data)} km",
                           style: const TextStyle(color: textColor)),
                     ],
                   ),
@@ -194,4 +233,11 @@ class _SearchScreenState extends State<SearchScreen>
       },
     );
   }
+
+  Widget _buildPlaceholder(String text) => Center(
+        child: Text(
+          text,
+          style: const TextStyle(color: Colors.grey, fontSize: 16),
+        ),
+      );
 }

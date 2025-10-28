@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart'; // ✅ added
 import 'package:provider/provider.dart';
 import 'package:superx/Controller/accommodator_list_controller.dart';
 import 'package:superx/Model/fetchAccommodatorList.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/SignUpScreen_Part1_View.dart';
 import 'package:superx/View/accommodator_detail_screen.dart';
 import 'package:superx/View/accommodator_list_view.dart';
 import 'package:superx/View/chatHealthAssistant_view.dart';
 import 'package:superx/View/doctorDetailScreen_View.dart';
 import 'package:superx/View/doctorview_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
+import 'package:superx/View/searchScreen_View.dart';
 import 'package:superx/View/trainerview_View.dart';
 
 class PetParentHomeScreen extends StatelessWidget {
@@ -37,6 +40,7 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color secondaryColor = Color(0xFFDAB49D);
   static const Color backgroundColor = Color(0xFFFFF8F0);
+  static const Color backBottomColor = Color(0xFFFFEBD2);
   static const Color textColor = Color(0xFF3A3A3A);
 
   @override
@@ -48,7 +52,7 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text(
-          "Welcome to PetSorge 🐾",
+          "Welcome back,",
           style: TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 20,
@@ -57,7 +61,7 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        // centerTitle: true,
       ),
 
       body: SingleChildScrollView(
@@ -120,11 +124,11 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                     color: textColor,
                   ),
                 ),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(foregroundColor: primaryColor),
-                  child: const Text("See All"),
-                ),
+                // TextButton(
+                //   onPressed: () {},
+                //   style: TextButton.styleFrom(foregroundColor: primaryColor),
+                //   child: const Text("See All"),
+                // ),
               ],
             ),
 
@@ -136,7 +140,11 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   GestureDetector(
-                    child: _serviceCard("Temporary Stay", Icons.home_filled),
+                    child: _serviceCard("Temporary Stay", Icons.home_filled).animate()
+.fadeIn(duration: const Duration(milliseconds: 800))
+.slideY(begin: 0.3, end: 0, curve: Curves.easeOut)
+.scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: const Duration(milliseconds: 400))
+.then(delay: Duration(milliseconds: 100)),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => AccommodatorViewApp()),
@@ -144,7 +152,11 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                     },
                   ),
                   GestureDetector(
-                    child: _serviceCard("Trainers", Icons.sports_gymnastics),
+                    child: _serviceCard("Trainers", Icons.pets).animate()
+.fadeIn(duration: const Duration(milliseconds: 800))
+.slideY(begin: 0.3, end: 0, curve: Curves.easeOut)
+.scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: const Duration(milliseconds: 400))
+.then(delay: Duration(milliseconds: 100)),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => TrainerViewApp()),
@@ -152,7 +164,11 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                     },
                   ),
                   GestureDetector(
-                    child: _serviceCard("Find Doctors", Icons.local_hospital),
+                    child: _serviceCard("Find Doctors", Icons.local_hospital).animate()
+.fadeIn(duration: const Duration(milliseconds: 800))
+.slideY(begin: 0.3, end: 0, curve: Curves.easeOut)
+.scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: const Duration(milliseconds: 400))
+.then(delay: Duration(milliseconds: 100)),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => DoctorViewApp()),
@@ -160,7 +176,11 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                     },
                   ),
                   GestureDetector(
-                    child: _serviceCard("Health Monitoring", Icons.monitor_heart),
+                    child: _serviceCard("Health Monitoring", Icons.monitor_heart).animate()
+.fadeIn(duration: const Duration(milliseconds: 800))
+.slideY(begin: 0.3, end: 0, curve: Curves.easeOut)
+.scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: const Duration(milliseconds: 400))
+.then(delay: Duration(milliseconds: 100)),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => PetChatScreen()),
@@ -184,7 +204,7 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
 
             const SizedBox(height: 12),
 
-            // ✅ This list now works because Provider is properly initialized
+            // ✅ Animated ListView
             controller.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : controller.accommodators.isEmpty
@@ -202,58 +222,78 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                         itemCount: controller.accommodators.length,
                         itemBuilder: (context, index) {
                           final acc = controller.accommodators[index];
-                          return _accommodatorCard(context, acc);
+                          return _accommodatorCard(context, acc)
+                              .animate()
+.fadeIn(duration: const Duration(milliseconds: 800))
+.slideY(begin: 0.3, end: 0, curve: Curves.easeOut)
+.scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: const Duration(milliseconds: 400))
+.then(delay: Duration(milliseconds: 100 * index));
+
                         },
                       ),
           ],
         ),
       ),
 
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        selectedItemColor: primaryColor,
-        unselectedItemColor: Colors.grey,
-        items: [
-          BottomNavigationBarItem(
-            icon: IconButton(
-                icon: const Icon(Icons.home_filled),
-                onPressed: () {
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(
-                      builder: (context) => const PetParentHomeScreen()));
-                }),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(
-                icon: const Icon(Icons.search_rounded), onPressed: () {}),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(
-                icon: const Icon(Icons.notifications_rounded),
-                onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) =>
-                          const NotificationScreen(userType: 'doctor')));
-                }),
-            label: 'Notifications',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(
-                icon: const Icon(Icons.person_rounded),
-                onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => const PetParentProfilePage()));
-                }),
-            label: 'Profile',
-          ),
-        ],
+      // ✅ Bottom Navigation Bar with shadow
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 8,
+              offset: Offset(0, -2),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          backgroundColor: backBottomColor,
+          type: BottomNavigationBarType.fixed,
+          currentIndex: _selectedIndex,
+          onTap: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          selectedItemColor: primaryColor,
+          unselectedItemColor: Colors.grey,
+          items: [
+            BottomNavigationBarItem(
+              icon: IconButton(
+                  icon: const Icon(Icons.home_filled),
+                  onPressed: () {
+  }),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: IconButton(
+                  icon: const Icon(Icons.search_rounded), onPressed: () {
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) =>  SearchScreen()));
+                  }),
+              label: 'Search',
+            ),
+            BottomNavigationBarItem(
+              icon: IconButton(
+                  icon: const Icon(Icons.notifications_rounded),
+                  onPressed: () {
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) =>
+                            const NotificationScreen(userType: 'doctor')));
+                  }),
+              label: 'Notifications',
+            ),
+            BottomNavigationBarItem(
+              icon: IconButton(
+                  icon: const Icon(Icons.person_rounded),
+                  onPressed: () {
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) => const PetParentProfilePage()));
+                  }),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -316,7 +356,10 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                 ),
               ),
               const SizedBox(width: 5),
-              (acc.isVerified)?Icon(Icons.verified_rounded,color: Colors.blue,size:17):Text(""),
+              (acc.isVerified)
+                  ? const Icon(Icons.verified_rounded,
+                      color: Colors.blue, size: 17)
+                  : const SizedBox.shrink(),
             ],
           ),
           subtitle: Column(

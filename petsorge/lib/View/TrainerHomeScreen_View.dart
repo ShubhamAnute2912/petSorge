@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
+import 'package:superx/View/trainerProfile_view.dart';
 
 class trainerHomeScreenPage extends StatefulWidget {
   const trainerHomeScreenPage({super.key});
@@ -145,7 +146,7 @@ class _TrainerHomeScreenState extends State<trainerHomeScreenPage> {
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
+            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerProfileView();}));},),
             label: 'Profile',
           ),
         ],

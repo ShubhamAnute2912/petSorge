@@ -11,6 +11,7 @@ class TrainerViewApp extends StatelessWidget {
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color secondaryColor = Color(0xFFDAB49D);
+  static const Color backBottomColor = const Color(0xFFFFEBD2);
   static const Color textColor = Color(0xFF3A3A3A);
 
   const TrainerViewApp({super.key});
@@ -38,6 +39,7 @@ class TrainerViewApp extends StatelessWidget {
 
 class TrainerListScreen extends StatelessWidget {
   const TrainerListScreen({super.key});
+  static const Color backBottomColor = const Color(0xFFFFEBD2);
 
   @override
   Widget build(BuildContext context) {
@@ -45,49 +47,62 @@ class TrainerListScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: TrainerViewApp.backgroundColor,
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: controller.selectedIndex,
-        onTap: controller.onBottomNavTap,
-        selectedItemColor: TrainerViewApp.primaryColor,
-        unselectedItemColor: Colors.grey,
-        items: [
-          BottomNavigationBarItem(
-            icon: IconButton(
-              icon: const Icon(Icons.home_filled),
-              onPressed: () {
-                Navigator.of(context).pushReplacement(MaterialPageRoute(
-                    builder: (context) => const PetParentHomeScreen()));
-              },
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 8,
+              offset: Offset(0, -2),
             ),
-            label: 'Home',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.search_rounded),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(
-              icon: const Icon(Icons.notifications_rounded),
-              onPressed: () {
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) =>
-                        const NotificationScreen(userType: 'petParent')));
-              },
+          ],
+        ),
+        child: BottomNavigationBar(
+          backgroundColor: backBottomColor,
+          
+          type: BottomNavigationBarType.fixed,
+          currentIndex: controller.selectedIndex,
+          onTap: controller.onBottomNavTap,
+          selectedItemColor: TrainerViewApp.primaryColor,
+          unselectedItemColor: Colors.grey,
+          items: [
+            BottomNavigationBarItem(
+              icon: IconButton(
+                icon: const Icon(Icons.home_filled),
+                onPressed: () {
+                  Navigator.of(context).pushReplacement(MaterialPageRoute(
+                      builder: (context) => const PetParentHomeScreen()));
+                },
+              ),
+              label: 'Home',
             ),
-            label: 'Notifications',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(
-              icon: const Icon(Icons.person_rounded),
-              onPressed: () {
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => const PetParentProfilePage()));
-              },
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.search_rounded),
+              label: 'Search',
             ),
-            label: 'Profile',
-          ),
-        ],
+            BottomNavigationBarItem(
+              icon: IconButton(
+                icon: const Icon(Icons.notifications_rounded),
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (context) =>
+                          const NotificationScreen(userType: 'petParent')));
+                },
+              ),
+              label: 'Notifications',
+            ),
+            BottomNavigationBarItem(
+              icon: IconButton(
+                icon: const Icon(Icons.person_rounded),
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (context) => const PetParentProfilePage()));
+                },
+              ),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
       body: SafeArea(
         child: Padding(
