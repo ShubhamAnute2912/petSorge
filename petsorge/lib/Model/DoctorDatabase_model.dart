@@ -10,7 +10,6 @@ class Doctor {
   final String clinicName;
   final String registrationId;
   final String experienceYears;
-
   final String profileImage;
   final String certificate;
 
@@ -42,8 +41,9 @@ class Doctor {
       "clinicName": clinicName,
       "registrationId": registrationId,
       "experienceYears": experienceYears,
-      "profileImageUrl": profileImage,
+      "profileImage": profileImage,
       "certificateUrl": certificate,
+      "userType": "Doctor"
     };
   }
 }

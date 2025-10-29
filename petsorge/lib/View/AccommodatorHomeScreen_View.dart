@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/accommodatorProfile_view.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:superx/Controller/AccommodatorHomeScreen_Controller.dart';
 import 'package:superx/Model/AccommodatorHomeScreen_Model.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
+import 'package:superx/View/searchScreen_View.dart';
 
 class AccommodatorHomeScreenPage extends StatelessWidget {
   const AccommodatorHomeScreenPage({super.key});
@@ -144,11 +146,11 @@ class AccommodatorHomeScreenPage extends StatelessWidget {
               onTap: controller.onTabChange,
               items:[
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
+            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){},),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
+            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return SearchScreen();}));},),
             label: 'Search',
           ),
           BottomNavigationBarItem(
@@ -156,7 +158,7 @@ class AccommodatorHomeScreenPage extends StatelessWidget {
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
+            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return AccommodatorProfileView();}));},),
             label: 'Profile',
           ),
         ],

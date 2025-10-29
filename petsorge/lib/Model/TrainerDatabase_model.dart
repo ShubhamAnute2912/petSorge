@@ -36,7 +36,7 @@ final String certificate;
       "expertiseArea":expertiseArea,
       "experience":experience,
       "price":price,
-      "profileImage":profileImage,
+      "profileImageUrl":profileImage,
       "certificate":certificate,    
     };
 }}

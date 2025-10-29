@@ -1,28 +1,30 @@
-import 'dart:convert';
-
 class Accommodator {
   
   final String email;
   final String accName;
   final String password;
   final String experience;
+  final String address;
   final String availableServices;
   final String maxPetsAllowed;
   final List<String> availableTimeSlots;
-
   final bool provideFood;
   final bool spaceAvailable;
+  final bool isVerified;
   final bool acAvailable;
   final bool homeVisitAvailable;
   final bool cctvAvailable;
-
   final String? profileImageUrl;
   final String? facilityImageUrl;
+  final String userType;
 
   Accommodator({
     required this.email,
+    required this.isVerified,
+    required this.userType,
     required this.accName,
     required this.password,
+    required this.address,
     required this.experience,
     required this.availableServices,
     required this.maxPetsAllowed,
@@ -39,9 +41,11 @@ class Accommodator {
   Map<String, dynamic> toMap(){
     return {
       "email": email,
-      "accName":accName,
+      "name":accName,
       "password": password,
       "experience": experience,
+      "isVerified": isVerified,
+      "address": address,
       "availableServices": availableServices,
       "maxPetsAllowed": maxPetsAllowed,
       "availableTimeSlots": availableTimeSlots,
@@ -52,6 +56,7 @@ class Accommodator {
       "cctvAvailable": cctvAvailable,
       "profileImageUrl": profileImageUrl,
       "facilityImageUrl": facilityImageUrl,
+      "userType":userType
     };
   }
 }

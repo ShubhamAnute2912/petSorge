@@ -36,7 +36,7 @@ class AccommodatorListController extends ChangeNotifier {
           uId: doc.id,          
           availableDays:daysOfWeek,
           availableTimes: List<String>.from(data['availableTimeSlots']),
-          name: data['accName'],
+          name: data['name'],
           experienceYears: data['experience'],
           type: data['availableServices'],
           imageUrl: data['profileImageUrl'],

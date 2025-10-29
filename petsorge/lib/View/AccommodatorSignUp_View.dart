@@ -519,6 +519,8 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
     return facilityImageUrl;
   }
 
+  final bool verifired = true;
+
   void addAccommodator()async{
     profileUrl = await getProfileImageurl();
     facilityPhotoUrl = await getFacilityImageurl();
@@ -526,6 +528,8 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
       accName: name,
       email: email!, 
       password: password!, 
+      // isVerified: : verifired!,
+      address: address,
       experience: experienceController.text.trim(), 
       availableServices: availableServicesController.text.trim(), 
       maxPetsAllowed: maxPetsController.text.trim(), 
@@ -536,7 +540,9 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
       homeVisitAvailable: homeVisitAvailable, 
       cctvAvailable: cctvAvailable,
       facilityImageUrl: facilityPhotoUrl!,
-      profileImageUrl: profileUrl
+      profileImageUrl: profileUrl,
+      userType: "Accommodator",
+       isVerified: true
     );
 
       obj.addAccommodator(acc);

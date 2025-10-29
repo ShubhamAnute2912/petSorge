@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:superx/View/SplashScreen_View.dart';
+import 'package:superx/View/admin_dashboard_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

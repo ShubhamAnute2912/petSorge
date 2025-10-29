@@ -33,7 +33,7 @@ class _TrainerNotificationScreenState extends State<NotificationScreen> {
     String email = FirebaseAuth.instance.currentUser!.email!;
 
     final snap = await FirebaseFirestore.instance
-        .collection('Trainers') // ✅ Changed
+        .collection('Doctors') // ✅ Changed
         .where('email', isEqualTo: email)
         .get();
 
@@ -57,7 +57,7 @@ class _TrainerNotificationScreenState extends State<NotificationScreen> {
       var data = doc.data();
       notifications.add({
         "id": doc.id,
-        "title": "Training Appointment",
+        "title": "Doctor Appointment",
         "name":data["name"],
         "appointmentType":data["appType"],
         "petBreed": data['petBreed'] ?? "Unknown Pet",

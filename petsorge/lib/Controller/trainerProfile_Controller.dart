@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:superx/Model/trainerProfile_model.dart';
 import 'package:superx/View/userProfileFetch.dart';
@@ -15,27 +16,42 @@ class TrainerProfileController {
 
     var userProfile = fetchuserProfile.userData[0]; 
     log("ttttttt${userProfile.name}");// ✅ Correct access
+    log("${userProfile.uid}");
 
     trainer = TrainerProfileModel(
-      img:userProfile.profileImage,
+      // city: userProfile.c,
+      profileImage:userProfile.profileImage,
+      // certificate: userProfile.,
       name: userProfile.name,
-      email: "hh",
-      phone: "9876543210",
+      uid: userProfile.uid,
+      email: userProfile.email,
       address: userProfile.address,
-      trainingType: "Obedience & Behaviour Training",
-      experience: "3 years",
+      // experience: userProfile.,
       sessionCharge: "₹800/session",
       availabilityDays: "Mon - Sat",
       about: "Certified dog trainer specializing in obedience and agility training.",
     );
   }
 
-  void saveProfile(BuildContext context) {
-    if (formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Trainer profile updated successfully!")),
-      );
-      Navigator.pop(context);
-    }
+  Future<void> saveProfile(BuildContext context) async {
+  try {
+    final uid = trainer!.uid;
+    final data = trainer!.toMap(); // assuming your model has toJson()
+    await FirebaseFirestore.instance
+        .collection('Trainers')
+        .doc(uid)
+        .update(data);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Profile updated successfully!")),
+    );
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Error updating profile: $e")),
+    );
   }
+}
+
+
+
 }

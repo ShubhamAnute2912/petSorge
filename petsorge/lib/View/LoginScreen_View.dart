@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:superx/Controller/firebaseAuthentication_controller.dart';
 import 'package:superx/Extra/Dialogue.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
+import 'package:superx/View/admin_dashboard_view.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
 import '../Controller/LoginScreen_Controller.dart';
 
@@ -56,6 +57,10 @@ class _PetSorgeLoginPageState extends State<PetSorgeLoginPage>
 
   void login() async {
     try {
+
+      if(emailController.text.trim()=="admin" && passwordController.text.trim() =="Pass"){
+        Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => AdminWebDashboard()) , (route)=>false);
+      }
       await authController.handleLogin(
           emailController.text.trim(), passwordController.text.trim());
       await authController.getUserTypeNavigation(context: context);

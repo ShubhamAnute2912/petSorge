@@ -1,12 +1,14 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:superx/View/EditPetProfilePage_View.dart';
-import 'package:superx/View/EditUserProfile_View.dart';
-import 'package:superx/View/LoginScreen_View.dart';
-import 'package:superx/View/notificationScreen_View.dart';
-import 'package:superx/View/doctorview_View.dart';
-import 'package:superx/View/petParentDashboard_View.dart';
-import 'package:superx/View/trainerview_View.dart';
-import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/EditParentProfilePage_View.dart';
+import 'package:superx/View/about_us_view.dart';
+import '../Controller/PetParentProfilePage_Controller.dart';
+import '../Model/PetParentProfilePage_Model.dart';
+import '../Model/petProfilePage_model.dart';
+import 'EditPetProfilePage_View.dart';
+import 'LoginScreen_View.dart';
+import 'petParentDashboard_View.dart';
 
 class PetParentProfilePage extends StatefulWidget {
   const PetParentProfilePage({super.key});
@@ -16,247 +18,319 @@ class PetParentProfilePage extends StatefulWidget {
 }
 
 class _PetParentProfilePageState extends State<PetParentProfilePage> {
-  // Theme colors
+  final controller = PetParentProfileController();
+  ParentModel? parent;
+  List<PetModel> pets = [];
+  bool isLoading = true;
+
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color secondaryColor = Color(0xFFDAB49D);
   static const Color backgroundColor = Color(0xFFFFF8F0);
-  static const Color backBottomColor = const Color(0xFFFFEBD2);
+  static const Color backBottomColor = Color(0xFFFFEBD2);
   static const Color textColor = Color(0xFF3A3A3A);
 
-  int _selectedIndex = 3; // Profile tab active
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
 
-  List<Map<String, String>> pets = [
-    {"name": "Buddy", "image": "https://cdn-icons-png.flaticon.com/512/616/616408.png"},
-    {"name": "Milo", "image": "https://cdn-icons-png.flaticon.com/512/616/616430.png"},
-  ];
+  Future<void> loadProfile() async {
+    final fetchedParent = await controller.fetchParentProfile();
+    if (fetchedParent != null) {
+      final fetchedPets = await controller.fetchPets(fetchedParent.id);
+      setState(() {
+        parent = fetchedParent;
+        pets = fetchedPets;
+        isLoading = false;
+      });
+    } else {
+      setState(() => isLoading = false);
+    }
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: const Text(
+          "Logout",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
+        ),
+        content: const Text(
+          "Are you sure you want to log out?",
+          style: TextStyle(color: textColor),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(
+              "Cancel",
+              style: TextStyle(color: secondaryColor),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Logout"),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await FirebaseAuth.instance.signOut();
+      if (context.mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const PetSorgeLoginPage()),
+          (route) => false,
+        );
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      drawer: Drawer(
-        backgroundColor: Colors.white,
-        child: Column(
-          children: [
-            UserAccountsDrawerHeader(
-              accountName: const Text("John Doe"),
-              accountEmail: const Text("johndoe@gmail.com"),
-              currentAccountPicture: const CircleAvatar(
-                backgroundColor: Colors.white,
-                child: Icon(Icons.person, color: Colors.grey, size: 40),
-              ),
-              decoration: const BoxDecoration(
-                color: primaryColor,
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.pets_outlined, color: textColor),
-              title: const Text("Manage Pet Profiles"),
-              onTap: () {},
-            ),
-            ListTile(
-              leading: const Icon(Icons.notifications_outlined, color: textColor),
-              title: const Text("Notification Settings"),
-              onTap: () {},
-            ),
-            ListTile(
-              leading: const Icon(Icons.info_outline, color: textColor),
-              title: const Text("About Us"),
-              onTap: () {},
-            ),
-            const Spacer(),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text("Logout", style: TextStyle(color: Colors.redAccent)),
-              onTap: () {
-                Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context){return PetSorgeLoginPage();}), (route)=> false);
-              },
-            ),
-          ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        popupMenuTheme: PopupMenuThemeData(
+          color: backBottomColor, // Popup background color
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(color: textColor),
+          elevation: 6,
         ),
       ),
-
-      appBar: AppBar(
-        title: const Text(
-          "My Profile",
-          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: textColor),
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          children: [
-            const CircleAvatar(
-              radius: 45,
-              backgroundColor: secondaryColor,
-              child: Icon(Icons.person, color: Colors.white, size: 50),
+      child: Scaffold(
+        backgroundColor: backgroundColor,
+        appBar: AppBar(
+          title: const Text(
+            "My Profile",
+            style: TextStyle(
+              color: textColor,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 10),
-            const Text("John Doe",
-                style: TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w600, color: textColor)),
-            const Text("Pet Parent", style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 10),
-
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => const EditUserProfile()));
-              },
-              icon: const Icon(Icons.edit, size: 18),
-              label: const Text("Edit Profile"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: Colors.white,
-                shape:
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // Pet Profiles Section
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Your Pets",
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold, color: textColor),
-              ),
-            ),
-            const SizedBox(height: 15),
-
-            SizedBox(
-              height: 110,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: pets.length + 1,
-                itemBuilder: (context, index) {
-                  // Add Pet Button
-                  if (index == pets.length) {
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const EditPetProfilePage(petName: ""),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 15),
-                        child: Column(
-                          children: [
-                            CircleAvatar(
-                              radius: 40,
-                              backgroundColor: primaryColor.withOpacity(0.3),
-                              child:
-                                  const Icon(Icons.add, color: primaryColor, size: 35),
-                            ),
-                            const SizedBox(height: 5),
-                            const Text("Add Pet",
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w500, color: textColor)),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-
-                  final pet = pets[index];
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              EditPetProfilePage(petName: pet["name"] ?? ""),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 15),
-                      child: Column(
-                        children: [
-                          CircleAvatar(
-                            radius: 40,
-                            backgroundImage: NetworkImage(pet["image"]!),
-                            backgroundColor: Colors.grey[200],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(pet["name"] ?? "",
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w500, color: textColor)),
-                        ],
-                      ),
-                    ),
+          ),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          centerTitle: true,
+          iconTheme: const IconThemeData(color: textColor),
+          actions: [
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, color: primaryColor),
+              onSelected: (value) {
+                if (value == 'about') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AboutUsView()),
                   );
-                },
+                } else if (value == 'logout') {
+                  _logout(context);
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'about',
+                  child: Row(
+                    children: const [
+                      Icon(Icons.info_outline, color: textColor, size: 20),
+                      SizedBox(width: 10),
+                      Text(
+                        'About Us',
+                        style: TextStyle(
+                          color: textColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'logout',
+                  child: Row(
+                    children: const [
+                      Icon(Icons.logout_rounded, color: textColor, size: 20),
+                      SizedBox(width: 10),
+                      Text(
+                        'Logout',
+                        style: TextStyle(
+                          color: textColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              offset: const Offset(0, 45),
+              color: backBottomColor,
+              elevation: 6,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
+            const SizedBox(width: 10),
           ],
-        ),
-      ),
 
-      // 🐾 Themed Bottom Navigation Bar (same as HomeScreen)
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: backBottomColor,
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _selectedIndex,
-        selectedItemColor: primaryColor,
-        unselectedItemColor: Colors.grey,
-        onTap: (index) {
-          setState(() => _selectedIndex = index);
-          switch (index) {
-            case 0:
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const PetParentHomeScreen()),
-              );
-              break;
-            case 1:
-              // Search (you can link search screen later)
-              break;
-            case 2:
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const NotificationScreen(),
-                ),
-              );
-              break;
-            case 3:
-              // Already on Profile
-              break;
-          }
-        },
-        items:[
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen();}));},),
-            label: 'Notifications',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return PetParentProfilePage();}));},),
-            label: 'Profile',
-          ),
-        ],
+        ),
+
+        body: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : parent == null
+                ? const Center(child: Text("No profile found"))
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 50,
+                          backgroundColor: secondaryColor.withOpacity(0.4),
+                          backgroundImage: parent!.profilePageUrl.isNotEmpty
+                              ? NetworkImage(parent!.profilePageUrl)
+                              : null,
+                          child: parent!.profilePageUrl.isEmpty
+                              ? const Icon(Icons.person, color: Colors.white, size: 50)
+                              : null,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          parent!.name,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                          ),
+                        ),
+                        Text(
+                          parent!.email,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                        Text(
+                          parent!.city,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                        const SizedBox(height: 15),
+
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            final updated = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => EditParentProfilePage(parent: parent!),
+                              ),
+                            );
+                            if (updated == true) loadProfile();
+                          },
+                          icon: const Icon(Icons.edit),
+                          label: const Text("Edit Profile"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 25),
+
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: const Text(
+                            "Your Pets",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              color: textColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+
+                        pets.isEmpty
+                            ? const Text("No pets added yet")
+                            : SizedBox(
+                                height: 120,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: pets.length,
+                                  itemBuilder: (context, index) {
+                                    final pet = pets[index];
+                                    return GestureDetector(
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => EditPetProfilePage(
+                                            petId: pet.id,
+                                            parentId: parent!.id,
+                                            existingPet: pet,
+                                          ),
+                                        ),
+                                      ).then((_) => loadProfile()),
+                                      child: Container(
+                                        margin: const EdgeInsets.only(right: 15),
+                                        child: Column(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 40,
+                                              backgroundImage:
+                                                  pet.profileImage.isNotEmpty
+                                                      ? NetworkImage(pet.profileImage)
+                                                      : null,
+                                              backgroundColor: Colors.grey[300],
+                                              child: pet.profileImage.isEmpty
+                                                  ? const Icon(Icons.pets, size: 35)
+                                                  : null,
+                                            ),
+                                            const SizedBox(height: 5),
+                                            Text(
+                                              pet.name,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                        const SizedBox(height: 10),
+
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    EditPetProfilePage(parentId: parent!.id),
+                              ),
+                            ).then((_) => loadProfile());
+                          },
+                          icon: const Icon(Icons.add),
+                          label: const Text("Add Pet"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+                      ],
+                    ),
+                  ),
       ),
     );
   }
