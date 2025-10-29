@@ -24,10 +24,12 @@ class TrainerListController extends ChangeNotifier {
         return fetchTrainerList(
           //trainerid: 
           name: data['name'] ?? 'Unknown',
+          userType:data["userType"]??"unknown",
           uId: doc.id,
+          price: data["price"]??'300',
           //userType: data['userType'],
           specialty: data['expertiseArea'] ?? 'Not specified',
-          imageUrl: data['profileImage'] ?? '',
+          profileImageUrl: data['profileImageUrl'] ?? '',
           experienceYears: data['experience'] ?? 0,
           rating: (data['rating'] ?? 4.5).toDouble(),
           distance: 2.0,

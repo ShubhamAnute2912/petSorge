@@ -1,173 +1,472 @@
+// import 'package:flutter/material.dart';
+// import 'package:superx/View/PetParentProfilePage_View.dart';
+// import 'package:superx/View/notificationScreen_View.dart';
+// import 'package:superx/View/petParentDashboard_View.dart';
+// import 'package:superx/View/trainerNotification.dart';
+// import 'package:superx/View/trainerProfile_view.dart';
+
+// class trainerHomeScreenPage extends StatefulWidget {
+//   const trainerHomeScreenPage({super.key});
+
+//   @override
+//   State<trainerHomeScreenPage> createState() => _TrainerHomeScreenState();
+// }
+
+// class _TrainerHomeScreenState extends State<trainerHomeScreenPage> {
+//   static const Color primaryColor = Color(0xFFF7B267);
+//   static const Color secondaryColor = Color(0xFFDAB49D);
+//   static const Color backgroundColor = Color(0xFFFFF8F0);
+//   static const Color textColor = Color(0xFF3A3A3A);
+
+//   int _selectedIndex = 0;
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       backgroundColor: backgroundColor,
+//       appBar: AppBar(
+//         title: const Text(
+//           "Trainer Dashboard 🏋️‍♂️",
+//           style: TextStyle(
+//             fontWeight: FontWeight.w600,
+//             fontSize: 20,
+//             color: textColor,
+//           ),
+//         ),
+//         backgroundColor: Colors.transparent,
+//         elevation: 0,
+//         centerTitle: true,
+//       ),
+
+//       body: SingleChildScrollView(
+//         padding: const EdgeInsets.all(16.0),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // Header banner
+//             Container(
+//               padding: const EdgeInsets.all(16),
+//               decoration: BoxDecoration(
+//                 color: primaryColor.withOpacity(0.3),
+//                 borderRadius: BorderRadius.circular(20),
+//               ),
+//               child: Row(
+//                 children: [
+//                   Expanded(
+//                     child: Text(
+//                       "Welcome back, Trainer 👋\nView and manage your training sessions easily.",
+//                       style: TextStyle(
+//                         fontSize: 17,
+//                         fontWeight: FontWeight.w600,
+//                         color: textColor,
+//                       ),
+//                     ),
+//                   ),
+//                   const Icon(Icons.sports_gymnastics, size: 50, color: secondaryColor),
+//                 ],
+//               ),
+//             ),
+
+//             const SizedBox(height: 20),
+
+//             const Text(
+//               "Today's Training Sessions",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.w600,
+//                 color: textColor,
+//               ),
+//             ),
+
+//             const SizedBox(height: 10),
+
+//             _sessionCard("Buddy", "Obedience Training", "9:30 AM"),
+//             const SizedBox(height: 10),
+//             _sessionCard("Luna", "Agility Training", "2:00 PM"),
+
+//             const SizedBox(height: 25),
+
+//             const Text(
+//               "Quick Actions",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.w600,
+//                 color: textColor,
+//               ),
+//             ),
+//             const SizedBox(height: 10),
+
+//             Row(
+//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//               children: [
+//                 _quickActionCard("Add Session", Icons.add_circle_outline),
+//                 _quickActionCard("My Clients", Icons.people_alt),
+//                 _quickActionCard("Feedback", Icons.reviews_rounded),
+//               ],
+//             ),
+
+//             const SizedBox(height: 25),
+
+//             const Text(
+//               "Training Tips & Resources",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.w600,
+//                 color: textColor,
+//               ),
+//             ),
+//             const SizedBox(height: 10),
+//             _tipsCard(
+//               "5 Easy Tricks to Teach Your Dog",
+//               "Build better engagement with positive reinforcement.",
+//             ),
+//           ],
+//         ),
+//       ),
+
+//       bottomNavigationBar: BottomNavigationBar(
+//         currentIndex: _selectedIndex,
+//         selectedItemColor: primaryColor,
+//         unselectedItemColor: Colors.grey,
+//         onTap: (index) {
+//           setState(() {
+//             _selectedIndex = index;
+//           });
+//         },
+//         items:[
+//           BottomNavigationBarItem(
+//             icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
+//             label: 'Home',
+//           ),
+//           BottomNavigationBarItem(
+//             icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
+//             label: 'Search',
+//           ),
+//           BottomNavigationBarItem(
+//             icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerNotificationScreen();}));},),
+//             label: 'Notifications',
+//           ),
+//           BottomNavigationBarItem(
+//             icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerProfileView();}));},),
+//             label: 'Profile',
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+
+//   Widget _sessionCard(String petName, String type, String time) {
+//     return Container(
+//       padding: const EdgeInsets.all(14),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(16),
+//         boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+//       ),
+//       child: Row(
+//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//         children: [
+//           Text("$petName\n$type",
+//               style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: textColor)),
+//           Text(time, style: const TextStyle(color: secondaryColor, fontWeight: FontWeight.bold)),
+//         ],
+//       ),
+//     );
+//   }
+
+//   Widget _quickActionCard(String title, IconData icon) {
+//     return Container(
+//       width: 100,
+//       padding: const EdgeInsets.all(14),
+//       decoration: BoxDecoration(
+//         color: const Color(0xFFFFEBD2),
+//         borderRadius: BorderRadius.circular(18),
+//       ),
+//       child: Column(
+//         children: [
+//           Icon(icon, color: secondaryColor, size: 28),
+//           const SizedBox(height: 8),
+//           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
+//         ],
+//       ),
+//     );
+//   }
+
+//   Widget _tipsCard(String title, String desc) {
+//     return Container(
+//       padding: const EdgeInsets.all(14),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(16),
+//         boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+//       ),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Text(title,
+//               style: const TextStyle(
+//                   fontWeight: FontWeight.w600, fontSize: 16, color: textColor)),
+//           const SizedBox(height: 6),
+//           Text(desc, style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+//         ],
+//       ),
+//     );
+//   }
+// }
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
-import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
-import 'package:superx/View/trainerProfile_view.dart';
+import 'package:superx/View/schedulTrainer_view.dart';
+import 'package:superx/View/schedule_view.dart';
+import '../Controller/DoctorHomeScreen_Controller.dart';
+import 'package:superx/View/notificationScreen_View.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class trainerHomeScreenPage extends StatefulWidget {
-  const trainerHomeScreenPage({super.key});
-
-  @override
-  State<trainerHomeScreenPage> createState() => _TrainerHomeScreenState();
-}
-
-class _TrainerHomeScreenState extends State<trainerHomeScreenPage> {
-  static const Color primaryColor = Color(0xFFF7B267);
-  static const Color secondaryColor = Color(0xFFDAB49D);
-  static const Color backgroundColor = Color(0xFFFFF8F0);
-  static const Color textColor = Color(0xFF3A3A3A);
-
-  int _selectedIndex = 0;
+class trainerHomeScreenPage extends StatelessWidget {
+   trainerHomeScreenPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          "Trainer Dashboard 🏋️‍♂️",
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
-            color: textColor,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header banner
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: primaryColor.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(20),
+    return ChangeNotifierProvider(
+      create: (_) => DoctorHomeController(),
+      child: Consumer<DoctorHomeController>(
+        builder: (context, controller, _) {
+          return Scaffold(
+            backgroundColor: DoctorHomeController.backgroundColor,
+            appBar: AppBar(
+              title: const Text(
+                "Trainer Dashboard",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                  color: DoctorHomeController.textColor,
+                ),
               ),
-              child: Row(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+            ),
+
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      "Welcome back, Trainer 👋\nView and manage your training sessions easily.",
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
-                      ),
+                  // Banner
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: DoctorHomeController.primaryColor.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            "Welcome, Dr. Smith 👋\nManage your appointments efficiently.",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: DoctorHomeController.textColor,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.local_hospital,
+                          size: 50,
+                          color: DoctorHomeController.secondaryColor,
+                        ),
+                      ],
                     ),
                   ),
-                  const Icon(Icons.sports_gymnastics, size: 50, color: secondaryColor),
+
+                  const SizedBox(height: 20),
+
+                  const Text(
+                    "Today's Appointments",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: DoctorHomeController.textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // ✅ Correct StreamBuilder placement
+                  StreamBuilder(
+                    stream: FirebaseFirestore.instance
+                        .collection("Trainers")
+                        .where("email",
+                            isEqualTo:
+                                FirebaseAuth.instance.currentUser!.email!)
+                        .limit(1)
+                        .snapshots(),
+                    builder: (context, doctorSnap) {
+                      if (!doctorSnap.hasData ||
+                          doctorSnap.data!.docs.isEmpty) {
+                        return const Center(
+                            child: CircularProgressIndicator());
+                      }
+
+                      String doctorId = doctorSnap.data!.docs.first.id;
+
+                      String todayDate =
+                          "${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}";
+
+                      return StreamBuilder(
+                        stream: FirebaseFirestore.instance
+                            .collection('Appointments')
+                            .where('to', isEqualTo: doctorId)
+                            .where('isAccepted', isEqualTo: true)
+                            .where('date', isEqualTo: todayDate)
+                            .snapshots(),
+                        builder: (context, snapshot) {
+                          if (!snapshot.hasData) {
+                            return const Center(
+                                child: CircularProgressIndicator());
+                          }
+
+                          var list = snapshot.data!.docs;
+                          if (list.isEmpty) {
+                            return const Text(
+                              "No Appointments Today ✅",
+                              style: TextStyle(color: Colors.grey),
+                            );
+                          }
+
+                          return Column(
+                            children: list.map((doc) {
+                              var data =
+                                  doc.data() as Map<String, dynamic>;
+
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.only(bottom: 10),
+                                child: _appointmentCard(
+                                  data['petBreed'] ?? "Pet",
+                                  data['appointmentType'] ?? "Reason",
+                                  data['time'] ?? "--",
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        },
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  const Text(
+                    "Quick Actions",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: DoctorHomeController.textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (context) => SchedulePageT()));
+                        },
+                        child: _quickActionCard(
+                            "My Schedule", Icons.calendar_month),
+                      ),
+                      _quickActionCard(
+                          "Availability", Icons.access_time_filled),
+                      _quickActionCard(
+                          "Chat", Icons.chat_bubble_outline),
+                    ],
+                  ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 20),
-
-            const Text(
-              "Today's Training Sessions",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: textColor,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            _sessionCard("Buddy", "Obedience Training", "9:30 AM"),
-            const SizedBox(height: 10),
-            _sessionCard("Luna", "Agility Training", "2:00 PM"),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              "Quick Actions",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _quickActionCard("Add Session", Icons.add_circle_outline),
-                _quickActionCard("My Clients", Icons.people_alt),
-                _quickActionCard("Feedback", Icons.reviews_rounded),
+            bottomNavigationBar: BottomNavigationBar(
+              currentIndex: controller.selectedIndex,
+              selectedItemColor: DoctorHomeController.primaryColor,
+              unselectedItemColor: Colors.grey,
+              onTap: controller.onBottomNavTap,
+              items: [
+                BottomNavigationBarItem(
+                  icon: IconButton(
+                    icon: const Icon(Icons.home_filled),
+                    onPressed: () {},
+                  ),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: IconButton(
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: () {},
+                  ),
+                  label: 'Search',
+                ),
+                BottomNavigationBarItem(
+                  icon: IconButton(
+                    icon: const Icon(Icons.notifications_rounded),
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) => NotificationScreen()));
+                    },
+                  ),
+                  label: 'Notifications',
+                ),
+                BottomNavigationBarItem(
+                  icon: IconButton(
+                    icon: const Icon(Icons.person_rounded),
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) => PetParentProfilePage()));
+                    },
+                  ),
+                  label: 'Profile',
+                ),
               ],
             ),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              "Training Tips & Resources",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 10),
-            _tipsCard(
-              "5 Easy Tricks to Teach Your Dog",
-              "Build better engagement with positive reinforcement.",
-            ),
-          ],
-        ),
-      ),
-
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        selectedItemColor: primaryColor,
-        unselectedItemColor: Colors.grey,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
+          );
         },
-        items:[
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.home_filled),onPressed: (){Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){return PetParentHomeScreen();}));},),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.search_rounded),onPressed: (){},),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen(userType: 'doctor',);}));},),
-            label: 'Notifications',
-          ),
-          BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.person_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return TrainerProfileView();}));},),
-            label: 'Profile',
-          ),
-        ],
       ),
     );
   }
 
-  Widget _sessionCard(String petName, String type, String time) {
+  // -------------------------------
+  // Helper Widgets ✅ (Unchanged)
+  // -------------------------------
+  Widget _appointmentCard(String pet, String reason, String time) {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
       ),
+      padding: const EdgeInsets.all(14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text("$petName\n$type",
-              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: textColor)),
-          Text(time, style: const TextStyle(color: secondaryColor, fontWeight: FontWeight.bold)),
+          Text(
+            "$pet\n$reason",
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: DoctorHomeController.textColor,
+            ),
+          ),
+          Text(
+            time,
+            style: const TextStyle(
+              color: DoctorHomeController.secondaryColor,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
@@ -183,32 +482,15 @@ class _TrainerHomeScreenState extends State<trainerHomeScreenPage> {
       ),
       child: Column(
         children: [
-          Icon(icon, color: secondaryColor, size: 28),
+          Icon(icon,
+              color: DoctorHomeController.secondaryColor, size: 28),
           const SizedBox(height: 8),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
-        ],
-      ),
-    );
-  }
-
-  Widget _tipsCard(String title, String desc) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
           Text(title,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w600, fontSize: 16, color: textColor)),
-          const SizedBox(height: 6),
-          Text(desc, style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13)),
         ],
       ),
     );
   }
 }
+

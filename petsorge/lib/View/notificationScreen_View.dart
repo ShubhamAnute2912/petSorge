@@ -1,186 +1,258 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class NotificationScreen extends StatefulWidget {
-  final String userType; // 'parent', 'doctor', or 'trainer'
-
-  const NotificationScreen({super.key, required this.userType});
+  const NotificationScreen({super.key});
 
   @override
-  State<NotificationScreen> createState() => _NotificationScreenState();
+  State<NotificationScreen> createState() => _TrainerNotificationScreenState();
 }
 
-class _NotificationScreenState extends State<NotificationScreen> {
-  // Colors (matching your app’s theme)
+class _TrainerNotificationScreenState extends State<NotificationScreen> {
   static const Color primaryColor = Color(0xFFF7B267);
-  static const Color secondaryColor = Color(0xFFDAB49D);
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color textColor = Color(0xFF3A3A3A);
 
-  late List<Map<String, dynamic>> notifications;
+  List<Map<String, dynamic>> notifications = [];
+  bool isLoading = true;
+  String? trainerDocId;
 
   @override
   void initState() {
     super.initState();
-    notifications = _loadNotifications(widget.userType);
+    _loadNotifications();
   }
 
-  // Load notifications based on user type
-  List<Map<String, dynamic>> _loadNotifications(String userType) {
-    switch (userType) {
-      case 'doctor':
-        return [
-          _appointmentNotification("John's Labrador", "10 Oct, 3:00 PM"),
-          _connectionNotification("New trainer connected with you."),
-        ];
-      case 'accommodator':
-        return [
-          _appointmentNotification("John's Labrador", "10 Oct, 3:00 PM"),
-          _connectionNotification("New trainer connected with you."),
-        ];
-      case 'trainer':
-        return [
-          _appointmentNotification("Training Session - Bella", "8 Oct, 5:30 PM"),
-          _connectionNotification("Pet parent 'Rahul' sent a request."),
-        ];
-      case 'parent':
-      default:
-        return [
-          _connectionNotification("You are now connected to Dr. Arya Patel."),
-          _appointmentNotification("Upcoming vet visit", "7 Oct, 4:00 PM"),
-          _reminderNotification("Bella’s vaccination due on 9 Oct"),
-        ];
+  Future<void> _loadNotifications() async {
+    await _getTrainerDocId();
+    await _fetchNotifications();
+  }
+
+  Future<void> _getTrainerDocId() async {
+    String email = FirebaseAuth.instance.currentUser!.email!;
+
+    final snap = await FirebaseFirestore.instance
+        .collection('Trainers') // ✅ Changed
+        .where('email', isEqualTo: email)
+        .get();
+
+    if (snap.docs.isNotEmpty) {
+      trainerDocId = snap.docs.first.id;
     }
+
+    setState(() => isLoading = false);
   }
 
-  // --- Notification methods returning cards ---
+  Future<void> _fetchNotifications() async {
+    if (trainerDocId == null) return;
 
-  Map<String, dynamic> _connectionNotification(String message) {
-    return {
-      'type': 'Connection',
-      'icon': Icons.people_alt_rounded,
-      'color': Colors.teal,
-      'message': message,
-      'time': 'Just now',
-    };
+    final snap = await FirebaseFirestore.instance
+        .collection("Appointments")
+        .where("to", isEqualTo: trainerDocId) // ✅ Changed
+        .get();
+
+    notifications.clear();
+    for (var doc in snap.docs) {
+      var data = doc.data();
+      notifications.add({
+        "id": doc.id,
+        "title": "Training Appointment",
+        "name":data["name"],
+        "appointmentType":data["appType"],
+        "petBreed": data['petBreed'] ?? "Unknown Pet",
+        "date": data['date'] ?? "",
+        "time": data['time'] ?? "",
+        "isAccepted": data['isAccepted'],
+      });
+    }
+    setState(() {});
   }
 
-  Map<String, dynamic> _appointmentNotification(String title, String schedule) {
-    return {
-      'type': 'Appointment',
-      'icon': Icons.event_available_rounded,
-      'color': Colors.orange,
-      'message': '$title scheduled on $schedule',
-      'time': '5 mins ago',
-    };
+  Future<void> _updateStatus(String docId, int index, bool accepted) async {
+    await FirebaseFirestore.instance
+        .collection("Appointments")
+        .doc(docId)
+        .update({"isAccepted": accepted});
+
+    setState(() {
+      notifications[index]["isAccepted"] = accepted;
+    });
   }
 
-  Map<String, dynamic> _reminderNotification(String message) {
-    return {
-      'type': 'Reminder',
-      'icon': Icons.alarm_rounded,
-      'color': Colors.pinkAccent,
-      'message': message,
-      'time': '1 hr ago',
-    };
+  Future<void> _deleteSingle(String docId, int index) async {
+    await FirebaseFirestore.instance.collection("Appointments").doc(docId).delete();
+    setState(() {
+      notifications.removeAt(index);
+    });
   }
 
-  // --- UI Builder ---
+  void _showDeleteDialog(int index) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Delete Notification?"),
+        content: const Text("Do you want to delete this notification?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _deleteSingle(notifications[index]["id"], index);
+            },
+            child: const Text("Delete"),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: Text(
-          "Notifications 🔔",
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
-            color: textColor,
-          ),
-        ),
+        title: const Text("Notifications 🔔",
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 20, color: textColor)),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
       ),
-      body: notifications.isEmpty
-          ? const Center(
-              child: Text(
-                "No notifications yet 💤",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey,
-                ),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: notifications.length,
-              itemBuilder: (context, index) {
-                final item = notifications[index];
-                return _notificationCard(item);
-              },
-            ),
+
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : notifications.isEmpty
+              ? const Center(
+                  child: Text("No notifications yet 💤",
+                      style: TextStyle(color: Colors.grey)))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: notifications.length,
+                  itemBuilder: (context, index) {
+                    final item = notifications[index];
+                    return GestureDetector(
+                      onLongPress: () => _showDeleteDialog(index),
+                      child: Dismissible(
+                        key: Key(item["id"]),
+                        background: Container(
+                          padding: const EdgeInsets.only(left: 20),
+                          alignment: Alignment.centerLeft,
+                          decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(18)),
+                          child: const Icon(Icons.check, color: Colors.white),
+                        ),
+                        secondaryBackground: Container(
+                          padding: const EdgeInsets.only(right: 20),
+                          alignment: Alignment.centerRight,
+                          decoration: BoxDecoration(
+                              color: Colors.red.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(18)),
+                          child: const Icon(Icons.close, color: Colors.white),
+                        ),
+                        confirmDismiss: (direction) async {
+                          if (direction == DismissDirection.startToEnd) {
+                            _updateStatus(item["id"], index, true);
+                          } else {
+                            _updateStatus(item["id"], index, false);
+                          }
+                          return false;
+                        },
+                        child: _notificationCard(item),
+                      ),
+                    );
+                  }),
     );
   }
 
-  Widget _notificationCard(Map<String, dynamic> item) {
+  Widget _notificationCard(Map<String, dynamic> data) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.brown.shade100.withOpacity(0.3),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
+            color: Colors.orange.shade100.withOpacity(0.3),
+            blurRadius: 10,
+          )
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            backgroundColor: item['color'].withOpacity(0.2),
-            radius: 24,
-            child: Icon(
-              item['icon'],
-              color: item['color'],
-              size: 26,
-            ),
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: primaryColor.withOpacity(0.3),
+                radius: 28,
+                child: const Icon(
+                  Icons.sports_gymnastics,
+                  color: primaryColor,
+                  size: 26,
+                ), // ✅ Changed icon
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(data["title"] ?? "Notification",
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: textColor)),
+                    const SizedBox(height: 6),
+                    Text("Pet Breed: ${data['petBreed']}",
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                     Text("Training Type: ${data['appointmentType']}",
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600)),
+                                 const SizedBox(height: 4),
+                                 Text("Pet Name: ${data['name']}",
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text("${data['date']} | ${data['time']}",
+                        style: TextStyle(
+                            color: Colors.grey.shade600, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item['type'],
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                    color: textColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item['message'],
+          const SizedBox(height: 14),
+          if (data["isAccepted"] == null)
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Text("⏳ Pending",
                   style: TextStyle(
-                    color: Colors.grey.shade800,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item['time'],
+                      color: Colors.orange,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14)),
+            )
+          else if (data["isAccepted"] == true)
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Text("✅ Accepted",
                   style: TextStyle(
-                    color: Colors.grey.shade500,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold)),
+            )
+          else
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Text("❌ Rejected",
+                  style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold)),
             ),
-          ),
         ],
       ),
     );

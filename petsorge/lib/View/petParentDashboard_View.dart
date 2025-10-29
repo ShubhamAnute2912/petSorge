@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart'; // ✅ added
 import 'package:provider/provider.dart';
 import 'package:superx/Controller/accommodator_list_controller.dart';
+import 'package:superx/Controller/petParentDashboard_Controller.dart';
 import 'package:superx/Model/fetchAccommodatorList.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
@@ -11,24 +12,47 @@ import 'package:superx/View/chatHealthAssistant_view.dart';
 import 'package:superx/View/doctorDetailScreen_View.dart';
 import 'package:superx/View/doctorview_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
+import 'package:superx/View/parentNotification_view.dart';
 import 'package:superx/View/searchScreen_View.dart';
 import 'package:superx/View/trainerview_View.dart';
 
-class PetParentHomeScreen extends StatelessWidget {
+class PetParentHomeScreen extends StatefulWidget {
   const PetParentHomeScreen({super.key});
+
+  @override
+  State<PetParentHomeScreen> createState() => _PetParentHomeScreenState();
+}
+
+class _PetParentHomeScreenState extends State<PetParentHomeScreen> {
+  String? parentName;
+bool loading = true;
+
+@override
+void initState() {
+  super.initState();
+  loadParentName();
+}
+ParentData parentData=ParentData();
+Future<void> loadParentName() async {
+  parentName = await parentData. getParentName();
+  setState(() {
+    loading = false;
+  });
+}
 
   @override
   Widget build(BuildContext context) {
     // Wrap entire dashboard in Provider so controller is available
     return ChangeNotifierProvider(
       create: (_) => AccommodatorListController(),
-      child: const _PetParentHomeContent(),
+      child: _PetParentHomeContent(parentName: parentName),
     );
   }
 }
 
 class _PetParentHomeContent extends StatefulWidget {
-  const _PetParentHomeContent();
+   final String? parentName;
+  const _PetParentHomeContent({this.parentName});
 
   @override
   State<_PetParentHomeContent> createState() => _PetParentHomeContentState();
@@ -42,6 +66,11 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color backBottomColor = Color(0xFFFFEBD2);
   static const Color textColor = Color(0xFF3A3A3A);
+  _PetParentHomeScreenState parentHomeScreenState=_PetParentHomeScreenState();
+  String? name;
+  Future<void>getName()async{
+   name=await parentHomeScreenState.parentName;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,17 +79,17 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text(
-          "Welcome back,",
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
-            color: textColor,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        // automaticallyImplyLeading: false,
+        // title: const Text(
+        //   "Welcome back,",
+        //   style: TextStyle(
+        //     fontWeight: FontWeight.w600,
+        //     fontSize: 20,
+        //     color: textColor,
+        //   ),
+        // ),
+        // backgroundColor: Colors.transparent,
+        // elevation: 0,
         // centerTitle: true,
       ),
 
@@ -70,6 +99,7 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header banner
+            Text("Welcome Back, "+"$name"),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -279,7 +309,7 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                   onPressed: () {
                     Navigator.of(context).push(MaterialPageRoute(
                         builder: (context) =>
-                            const NotificationScreen(userType: 'doctor')));
+                            const ParentNotificationScreen()));
                   }),
               label: 'Notifications',
             ),

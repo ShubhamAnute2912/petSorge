@@ -98,11 +98,12 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
     );
   }
 
-  
+   static String? doctorId;
 
   @override
   Widget build(BuildContext context) {
     final doctor = widget.dc;
+   doctorId=doctor.uId;
     final formattedDate = DateFormat('MMMM, yyyy').format(selectedDate);
 
     return Scaffold(
@@ -391,10 +392,14 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
       if (parentSnapshot.docs.isEmpty) return;
 
       final parentDoc = parentSnapshot.docs.first;
+      
       final parentUid = parentDoc.id;
+      final doctorId=_DoctorDetailScreenState.doctorId;
+      
 
       await _firestore.collection("Appointments").add({
         "fromParentId": parentUid,
+        "to":doctorId,
         "petId": selectedPetId,
         "appointmentType": appTypeController.text,
         "petBreed": petBreedController.text,
@@ -402,7 +407,7 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
         "date": DateFormat('yyyy-MM-dd').format(selectedDate!),
         "time": selectedTime,
         "timeStamp": Timestamp.now(),
-        "isAccepted": false, // ✅ new field
+        "isAccepted": null, // ✅ new field
       });
 
       Navigator.pop(context);

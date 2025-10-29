@@ -75,7 +75,7 @@ class AccommodatorListScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) =>
-                        const NotificationScreen(userType: 'petParent')));
+                        const NotificationScreen()));
               },
             ),
             label: 'Notifications',

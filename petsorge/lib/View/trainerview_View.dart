@@ -86,7 +86,7 @@ class TrainerListScreen extends StatelessWidget {
                 onPressed: () {
                   Navigator.of(context).push(MaterialPageRoute(
                       builder: (context) =>
-                          const NotificationScreen(userType: 'petParent')));
+                          const NotificationScreen()));
                 },
               ),
               label: 'Notifications',
@@ -216,8 +216,8 @@ class TrainerListScreen extends StatelessWidget {
         child: ListTile(
           leading: CircleAvatar(
             radius: 28,
-            backgroundImage: trainer.imageUrl.isNotEmpty
-                ? NetworkImage(trainer.imageUrl)
+            backgroundImage: trainer.profileImageUrl.isNotEmpty
+                ? NetworkImage(trainer.profileImageUrl)
                 : const AssetImage("assets/placeholder_pet.png")
                     as ImageProvider,
           ),

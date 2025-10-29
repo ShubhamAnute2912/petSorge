@@ -98,7 +98,7 @@ class _HomeScreenState extends State<ServicesScreen> {
             label: 'Search',
           ),
           BottomNavigationBarItem(
-            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen(userType: 'doctor',);}));},),
+            icon: IconButton(icon: Icon(Icons.notifications_rounded),onPressed: (){Navigator.of(context).push(MaterialPageRoute(builder: (context){return NotificationScreen();}));},),
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
