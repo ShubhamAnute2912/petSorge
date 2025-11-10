@@ -29,7 +29,7 @@ class AccommodatorList {
   final String id;
   final String name;
   final String email;
-  final String isVerified;
+   bool isVerified;
   final String rating;
   final String distance;
   final bool provideFood;
@@ -59,7 +59,7 @@ class DoctorList {
   //final String id;
   final String name;
   final String email;
-  final bool isVerified;
+   bool isVerified;
   final String specialization;
   final String experienceYears;
   final String registrationId;

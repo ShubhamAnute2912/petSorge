@@ -12,7 +12,8 @@ class AccommodatorDetailScreen extends StatefulWidget {
   const AccommodatorDetailScreen({super.key, required this.accommodator});
 
   @override
-  State<AccommodatorDetailScreen> createState() => _AccommodatorDetailScreenState();
+  State<AccommodatorDetailScreen> createState() =>
+      _AccommodatorDetailScreenState();
 }
 
 class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
@@ -29,13 +30,11 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
-      builder: (context) {
-        return _BookingBottomSheet(
-          accommodatorId: widget.accommodator.uId,
-          name: widget.accommodator.name,
-          userType: widget.accommodator.type,
-        );
-      },
+      builder: (context) => _BookingBottomSheet(
+        accommodatorId: widget.accommodator.uId,
+        userType: widget.accommodator.type,
+        name: widget.accommodator.name,
+      ),
     );
   }
 
@@ -50,18 +49,23 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
           children: [
             // Header
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               width: double.infinity,
               color: primaryColor,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      icon:
+                          const Icon(Icons.arrow_back, color: Colors.white),
                       onPressed: () => Navigator.pop(context)),
                   const Text(
                     "Pet Accommodation",
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold),
                   ),
                   const Icon(Icons.more_vert, color: Colors.transparent),
                 ],
@@ -73,7 +77,8 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
               child: Container(
                 decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(32))),
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -92,7 +97,10 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
 
                       Text(
                         accommodator.name,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+                        style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: textColor),
                       ),
                       Text(
                         accommodator.type,
@@ -103,8 +111,10 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _infoCard("Distance", "${accommodator.distance} km"),
-                          _infoCard("Rating", "${accommodator.rating} ⭐"),
+                          _infoCard("Distance",
+                              "${accommodator.distance ?? 2.5} km"),
+                          _infoCard("Rating",
+                              "${accommodator.rating ?? 4.5} ⭐"),
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -112,10 +122,13 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
                       ElevatedButton(
                         onPressed: _onBookStay,
                         style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryColor,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(double.infinity, 48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                          backgroundColor: primaryColor,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                         child: const Text("Book Stay"),
                       )
                     ],
@@ -138,8 +151,14 @@ class _AccommodatorDetailScreenState extends State<AccommodatorDetailScreen> {
             color: backgroundColor,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(value,
-              style: const TextStyle(color: primaryColor, fontSize: 16, fontWeight: FontWeight.bold)),
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: primaryColor,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
         const SizedBox(height: 4),
         Text(title, style: const TextStyle(color: textColor)),
@@ -153,7 +172,11 @@ class _BookingBottomSheet extends StatefulWidget {
   final String userType;
   final String name;
 
-  const _BookingBottomSheet({required this.accommodatorId, required this.userType, required this.name});
+  const _BookingBottomSheet({
+    required this.accommodatorId,
+    required this.userType,
+    required this.name,
+  });
 
   @override
   State<_BookingBottomSheet> createState() => _BookingBottomSheetState();
@@ -165,6 +188,7 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color textColor = Color(0xFF3A3A3A);
 
+  final TextEditingController descriptionController = TextEditingController();
   DateTime? selectedDate;
   String? selectedTime;
   String? selectedPetId;
@@ -172,12 +196,10 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
 
   List<Map<String, dynamic>> pets = [];
 
-  final TextEditingController requestController = TextEditingController();
-
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
   final FirebaseAuth auth = FirebaseAuth.instance;
 
-  List<String> timeSlots = [
+  final List<String> timeSlots = [
     "Morning (8 AM - 12 PM)",
     "Afternoon (12 PM - 4 PM)",
     "Evening (4 PM - 8 PM)",
@@ -186,90 +208,137 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
   @override
   void initState() {
     super.initState();
-    fetchUserPets();
+    fetchParentPets();
   }
 
-  Future<void> fetchUserPets() async {
-    final user = auth.currentUser;
-    if (user == null) return;
-
+  Future<void> fetchParentPets() async {
     try {
-      final snapshot = await firestore
+      AuthController authController = AuthController();
+      User? currentUser = authController.getuserinfo();
+      if (currentUser == null) {
+        log("No logged in user found");
+        return;
+      }
+
+      // Find the parent document where email or uid matches
+      QuerySnapshot parentSnapshot = await firestore
           .collection("Parents")
-          .doc(user.email)
+          .where("email", isEqualTo: currentUser.email)
+          .get();
+
+      if (parentSnapshot.docs.isEmpty) {
+        log("Parent not found");
+        return;
+      }
+
+      final parentDoc = parentSnapshot.docs.first;
+      final parentUid = parentDoc.id;
+
+      // Fetch nested pets
+      final petsSnapshot = await firestore
+          .collection("Parents")
+          .doc(parentUid)
           .collection("Pets")
           .get();
 
-      pets = snapshot.docs.map((doc) => {
-            "id": doc.id,
-            "name": doc['petName'],
-          }).toList();
+      setState(() {
+        pets = petsSnapshot.docs
+            .map((doc) => {"id": doc.id, ...doc.data() as Map<String, dynamic>})
+            .toList();
+      });
 
-      setState(() {});
+      log("Fetched ${pets.length} pets for parent $parentUid");
     } catch (e) {
-      log("Error loading pets: $e");
+      log("Error fetching pets: $e");
     }
   }
 
   Future<void> _selectDate() async {
-    DateTime now = DateTime.now();
-    final picked = await showDatePicker(
-        context: context,
-        initialDate: now,
-        firstDate: now,
-        lastDate: DateTime(2030),
-        builder: (context, child) {
-          return Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: const ColorScheme.light(primary: primaryColor),
-            ),
-            child: child!,
-          );
-        });
-
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime(2030),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(primary: primaryColor),
+          ),
+          child: child!,
+        );
+      },
+    );
     if (picked != null) {
-      setState(() => selectedDate = picked);
+      setState(() {
+        selectedDate = picked;
+      });
     }
   }
 
-  void _confirmBooking() async {
+  Future<void> _bookStay() async {
     if (selectedDate == null || selectedTime == null || selectedPetId == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text("Please fill all fields")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please fill all fields")),
+      );
       return;
     }
 
-    final user = auth.currentUser;
-    if (user == null) return;
+    try {
+      final user = auth.currentUser;
+      if (user == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("User not logged in")),
+        );
+        return;
+      }
 
-    final booking = {
-      "petId": selectedPetId,
-      "petName": selectedPetName,
-      "date": selectedDate,
-      "time": selectedTime,
-      "request": requestController.text,
-      "parentEmail": user.email,
-      "status": "Pending",
-      "accommodatorName": widget.name,
-      "accommodatorId": widget.accommodatorId,
-      "timestamp": FieldValue.serverTimestamp()
-    };
+      final parentSnap = await firestore
+          .collection('Parents')
+          .where('email', isEqualTo: user.email)
+          .limit(1)
+          .get();
 
-    await firestore
-        .collection("AccommodatorBookings")
-        .add(booking);
+      if (parentSnap.docs.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Parent record not found")),
+        );
+        return;
+      }
 
-    Navigator.pop(context);
+      final parentDoc = parentSnap.docs.first;
+      final parentId = parentDoc.id;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Booking Request Sent Successfully ✅")),
-    );
+      await firestore.collection("Appointments").add({
+        'userType': "Accommodator",
+        'accommodatorName': widget.name,
+        'name': selectedPetName,
+        "fromParentId": parentId,
+        "to": widget.accommodatorId,
+        "petId": selectedPetId,
+        "appointmentType": "Stay Booking",
+        "appType": descriptionController.text.trim(),
+        "date": DateFormat('yyyy-MM-dd').format(selectedDate!),
+        "time": selectedTime,
+        "timeStamp": Timestamp.now(),
+        "isAccepted": null,
+      });
+
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Stay booked successfully!")),
+      );
+    } catch (e, st) {
+      log("Error booking stay: $e\n$st");
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("Booking failed")));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(22),
         child: Column(
@@ -287,68 +356,139 @@ class _BookingBottomSheetState extends State<_BookingBottomSheet> {
               ),
             ),
             const Center(
-              child: Text("Book Stay", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              child: Text(
+                "Book Stay",
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: textColor),
+              ),
             ),
             const SizedBox(height: 20),
 
-            DropdownButtonFormField(
-              decoration: const InputDecoration(labelText: "Select Pet"),
-              items: pets.map((pet) {
-                return DropdownMenuItem(
-                  value: pet["id"],
-                  child: Text(pet["name"]),
-                );
-              }).toList(),
-              onChanged: (val) {
-                var pet = pets.firstWhere((e) => e["id"] == val);
-                setState(() {
-                  selectedPetId = val.toString();
-                  selectedPetName = pet["name"];
-                });
-              },
-            ),
-            const SizedBox(height: 12),
+            const Text("Select Pet",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
+                    fontSize: 16)),
+            const SizedBox(height: 10),
 
-            // Date Picker
+            pets.isEmpty
+                ? const Center(child: Text("No pets found"))
+                : Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: pets.map((pet) {
+                      final isSelected = selectedPetId == pet["id"];
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedPetId = pet["id"];
+                            selectedPetName = pet["name"];
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          width: 120,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? primaryColor.withOpacity(0.8)
+                                : backgroundColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                                color: isSelected
+                                    ? primaryColor
+                                    : Colors.grey.shade400),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                pet["name"] ?? "Unnamed",
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : textColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                pet["breed"] ?? "",
+                                style: TextStyle(
+                                    color: isSelected
+                                        ? Colors.white70
+                                        : Colors.grey.shade700,
+                                    fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+
+            const SizedBox(height: 16),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(selectedDate == null
-                    ? "Select Date"
-                    : DateFormat('dd MMM yyyy').format(selectedDate!)),
+                Text(
+                  selectedDate == null
+                      ? "Select Date"
+                      : DateFormat('dd MMM yyyy').format(selectedDate!),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      color: textColor,
+                      fontWeight: FontWeight.w500),
+                ),
                 IconButton(
-                  icon: const Icon(Icons.calendar_today, color: primaryColor),
                   onPressed: _selectDate,
+                  icon:
+                      const Icon(Icons.calendar_month, color: primaryColor),
                 )
               ],
             ),
-
             const SizedBox(height: 12),
-            const Text("Select Time Slot", style: TextStyle(fontWeight: FontWeight.bold)),
+
+            const Text(
+              "Select Time Slot",
+              style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
+                  fontSize: 16),
+            ),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: timeSlots.map((slot) {
                 final selected = selectedTime == slot;
                 return ChoiceChip(
-                  label: Text(slot, style: TextStyle(color: selected ? Colors.white : textColor)),
+                  label: Text(slot,
+                      style: TextStyle(
+                          color: selected ? Colors.white : textColor)),
                   selected: selected,
-                  selectedColor: primaryColor,
-                  onSelected: (val) => setState(() => selectedTime = slot),
+                  selectedColor: primaryColor.withOpacity(0.8),
+                  onSelected: (value) {
+                    setState(() {
+                      selectedTime = value ? slot : null;
+                    });
+                  },
                 );
               }).toList(),
             ),
+            const SizedBox(height: 24),
 
-            const SizedBox(height: 12),
-            TextField(
-              controller: requestController,
-              decoration: const InputDecoration(labelText: "Special Request (optional)"),
-            ),
-
-            const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _confirmBooking,
-              style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
-              child: const Text("Confirm Booking"),
+              onPressed: _bookStay,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
+              ),
+              child: const Text("Book Stay"),
             ),
             const SizedBox(height: 20),
           ],

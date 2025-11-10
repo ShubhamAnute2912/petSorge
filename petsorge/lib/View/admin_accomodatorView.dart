@@ -71,92 +71,105 @@ class AdminAccommodatorListView extends StatelessWidget {
   }
 
   Widget _buildAccommodatorCard(BuildContext context, AccommodatorList acc) {
+    final adminController =
+        Provider.of<AdminController>(context, listen: false);
+
+    // Convert String isVerified ("true"/"false") to bool safely
+    final bool isVerifiedBool =
+        acc.isVerified.toString().toLowerCase() == 'true';
+
+    // Handle valid image UR
+
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 3,
-      child: ListTile(
-        leading: CircleAvatar(
-          radius: 28,
-          backgroundImage: acc.imageUrl.isNotEmpty
-              ? NetworkImage(acc.imageUrl)
-              : const AssetImage("assets/new.png") as ImageProvider,
-          onBackgroundImageError: (_, __) {},
-        ),
-        title: Text(
-          acc.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AdminAccommodatorApp.textColor,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: ListTile(
+          leading: CircleAvatar(
+            radius: 28,
+            backgroundImage: NetworkImage(acc.imageUrl),
+            onBackgroundImageError: (_, __) {},
           ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              "Email: ${acc.email}",
-              style: const TextStyle(color: Colors.grey),
+          title: Text(
+            acc.name,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: AdminAccommodatorApp.textColor,
             ),
-            const SizedBox(height: 2),
-            Text(
-              "Verified: ${acc.isVerified}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              "Max Pets Allowed: ${acc.maxPetsAllowed}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              "Available Time Slots: ${acc.availableTimeSlots}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              "Provide Food: ${acc.provideFood ? 'Yes' : 'No'}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              "Available Space: ${acc.availableSpace ? 'Yes' : 'No'}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(Icons.star,
-                    color: AdminAccommodatorApp.primaryColor, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  acc.rating.isNotEmpty ? acc.rating : "N/A",
-                  style: const TextStyle(color: Colors.black87),
-                ),
-                const SizedBox(width: 10),
-                const Icon(Icons.location_on,
-                    color: Colors.redAccent, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  acc.distance.isNotEmpty ? "${acc.distance} km" : "Unknown",
-                  style: const TextStyle(color: Colors.black87),
-                ),
-              ],
-            ),
-          ],
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.delete, color: Colors.redAccent),
-          onPressed: () {
-            _confirmDelete(context, acc);
-          },
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 4),
+              Text("Email: ${acc.email}",
+                  style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  const Text(
+                    "Verified: ",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                  Switch(
+                    value: isVerifiedBool,
+                    activeColor: AdminAccommodatorApp.primaryColor,
+                    onChanged: (value) async {
+                      // Convert back to "true" or "false" before saving
+                      await adminController.toggleAccommodatorVerification(
+                        acc.id,
+                        value ? true : false,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text("Max Pets Allowed: ${acc.maxPetsAllowed}",
+                  style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 2),
+              Text("Available Time Slots: ${acc.availableTimeSlots}",
+                  style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 2),
+              Text("Provide Food: ${acc.provideFood ? 'Yes' : 'No'}",
+                  style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 2),
+              Text("Available Space: ${acc.availableSpace ? 'Yes' : 'No'}",
+                  style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(Icons.star,
+                      color: AdminAccommodatorApp.primaryColor, size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    acc.rating.isNotEmpty ? acc.rating : "N/A",
+                    style: const TextStyle(color: Colors.black87),
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.location_on,
+                      color: Colors.redAccent, size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    acc.distance.isNotEmpty ? "${acc.distance} km" : "Unknown",
+                    style: const TextStyle(color: Colors.black87),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          trailing: IconButton(
+            icon: const Icon(Icons.delete, color: Colors.redAccent),
+            onPressed: () {
+              _confirmDelete(context, acc);
+            },
+          ),
         ),
       ),
     );
   }
 
-  // Uncomment this section if you want delete confirmation:
-  
   void _confirmDelete(BuildContext context, AccommodatorList acc) {
     showDialog(
       context: context,
@@ -181,5 +194,4 @@ class AdminAccommodatorListView extends StatelessWidget {
       ),
     );
   }
-  
 }

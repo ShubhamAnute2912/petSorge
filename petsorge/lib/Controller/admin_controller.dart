@@ -12,8 +12,13 @@ class AdminController extends ChangeNotifier {
   bool _isDarkMode = false;
   int _selectedTabIndex = 0;
   bool isLoading = true;
+
+  int accommodatorCount = 0;
+  int trainerCount = 0;
+  int doctorCount = 0;
+  int petParentCount = 0;
   
-  // Mock Data (Replace this entire block with your Firebase data listeners/streams)
+  // Mock Data (Replace this entire block with your a listeners/streams)
   AdminStats _stats = AdminStats(
     totalAccommodators: 12,
     totalPetParents: 85,
@@ -21,25 +26,70 @@ class AdminController extends ChangeNotifier {
     totalBookings: 150, totalDoctors: 12,
   );
 
-  List<AccommodatorList> _accommodators = [
-    // AccommodatorList(id: 'a1', name: 'Dr. John Doe', email: 'john.d@vet.com', isVerified: '', rating: '', distance: '', provideFood: true, availableSpace: true, maxPetsAllowed: '10', availableTimeSlots: '10-12 Am', imageUrl: ''),
-    // AccommodatorList(id: 'a2', name: 'Dr. Jane Smith', email: 'jane.s@vet.com', isVerified: '', rating: '', distance: '', provideFood: true, availableSpace: true, maxPetsAllowed: '15', availableTimeSlots: '1-8-Pm', imageUrl: ''),
-    // AccommodatorList(id: 'a3', name: 'Pet Resort A', email: 'resort.a@stay.com', isVerified: '', rating: '', distance: '', provideFood: true, availableSpace: true, maxPetsAllowed: '5', availableTimeSlots: '8-9 Am', imageUrl: ''),
-  ];
+  List<AccommodatorList> _accommodators = [];
   
-  List<PetParentList> _parents = [
-    // PetParentList(id: 'p1', name: 'Alice Johnson', email: 'alice@mail.com', address: '', parentProfileImage: '', isVerified: ''),
-    // PetParentList(id: 'p2', name: 'Bob Williams', email: 'bob@mail.com', address: '', parentProfileImage: '', isVerified: ''),
-    // PetParentList(id: 'p3', name: 'Charlie Brown', email: 'charlie@mail.com', address: '', parentProfileImage: '', isVerified: ''),
-  ];
+  List<PetParentList> _parents = [];
   
-  List<TrainerList> _trainers = [
-    //TrainerList(id: 't1', name: 'Emma Wilson', email: 'emma@train.com', expertiseArea: '', isVerified: '', address: '', profileImage: '', experience: '',),
-    //TrainerList(id: 't2', name: 'David Lee', email: 'david@train.com', expertiseArea: '', isVerified: '', address: '', profileImage: '', experience: '',),
-  ];
+  List<TrainerList> _trainers = [  ];
 
   // 🩺 NEW: Doctor data
   List<DoctorList> _doctors = [];
+
+  Future<void> toggleDoctorVerification(String doctorId, bool isVerified) async {
+  try {
+    await FirebaseFirestore.instance
+        .collection('Doctors')
+        .doc(doctorId)
+        .update({'isVerified': isVerified});
+
+    // Update local list to reflect instantly
+    final index = doctors.indexWhere((doc) => doc.id == doctorId);
+    if (index != -1) {
+      doctors[index].isVerified = isVerified;
+      notifyListeners();
+    }
+  } catch (e) {
+    debugPrint("Error updating verification status: $e");
+  }
+}
+
+
+  Future<void> fetchAllCounts() async {
+    try {
+      final accSnap = await _firestore.collection('Accommodators').get();
+      final trainSnap = await _firestore.collection('Trainers').get();
+      final docSnap = await _firestore.collection('Doctors').get();
+      final petSnap = await _firestore.collection('Parents').get();
+
+      accommodatorCount = accSnap.docs.length;
+      trainerCount = trainSnap.docs.length;
+      doctorCount = docSnap.docs.length;
+      petParentCount = petSnap.docs.length;
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching counts: $e");
+    }
+  }
+
+  Future<void> toggleAccommodatorVerification(String id, bool newValue) async {
+    try {
+      await _firestore.collection('Accommodators').doc(id).update({
+        'isVerified': newValue, // stored as string
+      });
+
+      // Update locally
+      final index = accommodators.indexWhere((a) => a.id == id);
+      if (index != -1) {
+        accommodators[index].isVerified = newValue;
+        notifyListeners();
+      }
+
+      log("Updated verification for $id → $newValue");
+    } catch (e) {
+      log("Error updating verification: $e");
+    }
+  }
     
   bool get isDarkMode => _isDarkMode;
   int get selectedTabIndex => _selectedTabIndex;
@@ -147,7 +197,7 @@ void deleteParent(String id) async {
         imageUrl: data['profileImageUrl']?.toString() ?? '',
         rating: data['rating']?.toString() ?? '4.5',
         distance: data['distance']?.toString() ?? '0.0',
-        isVerified: data['isVerified']?.toString() ?? 'false',
+        isVerified: data['isVerified'] ?? false,
         provideFood: data['provideFood'] ?? false,
         availableSpace: data['availableSpace'] ?? false,
         maxPetsAllowed: data['maxPetsAllowed']?.toString() ?? '0',

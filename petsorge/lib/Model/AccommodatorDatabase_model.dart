@@ -17,9 +17,11 @@ class Accommodator {
   final String? profileImageUrl;
   final String? facilityImageUrl;
   final String userType;
+  final String city;
 
   Accommodator({
     required this.email,
+    required this.city,
     required this.isVerified,
     required this.userType,
     required this.accName,
@@ -42,6 +44,7 @@ class Accommodator {
     return {
       "email": email,
       "name":accName,
+      "city":city??"Pune",
       "password": password,
       "experience": experience,
       "isVerified": isVerified,
@@ -56,7 +59,7 @@ class Accommodator {
       "cctvAvailable": cctvAvailable,
       "profileImageUrl": profileImageUrl,
       "facilityImageUrl": facilityImageUrl,
-      "userType":userType
+      "userType":"Accommodator"
     };
   }
 }

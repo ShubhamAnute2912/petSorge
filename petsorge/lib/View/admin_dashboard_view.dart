@@ -27,6 +27,7 @@ class _AdminDashboardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Provider.of<AdminController>(context);
+    controller.fetchAllCounts();
     final isDark = controller.isDarkMode;
 
     final bgColor = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF8F9FA);
@@ -229,15 +230,20 @@ class _DashboardView extends StatelessWidget {
                   fontSize: 28, fontWeight: FontWeight.bold, color: textColor)),
           const SizedBox(height: 20),
           Wrap(
-            spacing: 20,
-            runSpacing: 20,
-            children: const [
-              _StatCard("Accommodators", "10", Icons.home_work, Colors.blue),
-              _StatCard("Pet Parents", "25", Icons.people_alt, Colors.green),
-              _StatCard("Trainers", "8", Icons.school, Colors.orange),
-              _StatCard("Doctors", "4", Icons.local_hospital, Colors.purple),
-            ],
-          ),
+  spacing: 20,
+  runSpacing: 20,
+  children: [
+    _StatCard("Accommodators", controller.accommodatorCount.toString(),
+        Icons.home_work, Colors.blue),
+    _StatCard("Pet Parents", controller.petParentCount.toString(),
+        Icons.people_alt, Colors.green),
+    _StatCard("Trainers", controller.trainerCount.toString(),
+        Icons.school, Colors.orange),
+    _StatCard("Doctors", controller.doctorCount.toString(),
+        Icons.local_hospital, Colors.purple),
+  ],
+),
+
           const SizedBox(height: 40),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,6 +269,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
     final isDark = Provider.of<AdminController>(context).isDarkMode;
     final cardColor = isDark ? Colors.grey[850]! : Colors.white;
 
@@ -312,6 +319,8 @@ class _PieChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Provider.of<AdminController>(context);
+    controller.fetchAllCounts();
     final isDark = Provider.of<AdminController>(context).isDarkMode;
     final cardColor = isDark ? Colors.grey[850]! : Colors.white;
     final textColor = isDark ? Colors.white : Colors.black87;
@@ -344,24 +353,24 @@ class _PieChartCard extends StatelessWidget {
                 sections: [
                   PieChartSectionData(
                       color: Colors.blue,
-                      value: 24,
-                      title: "Acc",
-                      radius: 50),
+                      value: controller.accommodatorCount.toDouble(),
+                      title: "Accommodators",
+                      radius: 70),
                   PieChartSectionData(
                       color: Colors.green,
-                      value: 46,
+                      value: controller.petParentCount.toDouble(),
                       title: "Parents",
-                      radius: 50),
+                      radius: 70),
                   PieChartSectionData(
                       color: Colors.orange,
-                      value: 12,
+                      value: controller.trainerCount.toDouble(),
                       title: "Trainers",
-                      radius: 50),
+                      radius: 70),
                   PieChartSectionData(
                       color: Colors.purple,
-                      value: 8,
+                      value: controller.doctorCount.toDouble(),
                       title: "Doctors",
-                      radius: 50),
+                      radius: 70),
                 ],
               ),
             ),

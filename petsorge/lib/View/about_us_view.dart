@@ -91,8 +91,8 @@ class AboutUsView extends StatelessWidget {
               children: [
                 _teamTile("Riddhi Mali", "Developer", "assets/riddhi_profile.jpg"),
                 _teamTile("Siddhi Mali", "Developer", "assets/siddhi_profile.jpg"),
-                _teamTile("Shubham Anute", "Developer", "assets/placeholder_pet.png"),
-                // _teamTile("You", "Project Coordinator / Developer", "assets/placeholder_pet.png"),
+                _teamTile("Shubham Anute", "Developer", "assets/shubham_prof.jpg"),
+  
               ],
             ),
 

@@ -4,6 +4,7 @@ class Pet{
 
 String name;
 String type;
+String? id;
 String breed;
 DateTime dateOfBirthday;
 String gender;
@@ -13,6 +14,7 @@ String profileImage;
 
 Pet({
   required this.name,
+  this.id,
   required this.breed,
   required this.dateOfBirthday,
   required this.gender,
@@ -32,4 +34,18 @@ Pet({
       "foodPreference":foodPreference,
        "profileImage":profileImage,
     };}
+
+    factory Pet.fromMap(Map<String, dynamic> data, String id) {
+    return Pet(
+      dateOfBirthday:data["dateOfBirthday"],
+      foodPreference:data['foodPreference'],
+      profileImage:data['profileImage'],
+      id:id,      
+      weight:data['weight'],
+      gender:data['gender'],
+      breed:data['breed'],
+      name: data['name'] ?? '',
+      type: data['type'] ?? '',
+    );
+  }
 }

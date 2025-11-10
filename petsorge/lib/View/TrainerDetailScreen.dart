@@ -135,18 +135,18 @@ class _TrainerDetailScreenState extends State<TrainerDetailScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      ElevatedButton(
-                        onPressed: _onSeeLocation,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: secondaryColor,
-                          foregroundColor: textColor,
-                          minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text("See Location"),
-                      ),
+                      // ElevatedButton(
+                      //   onPressed: _onSeeLocation,
+                      //   style: ElevatedButton.styleFrom(
+                      //     backgroundColor: secondaryColor,
+                      //     foregroundColor: textColor,
+                      //     minimumSize: const Size(double.infinity, 48),
+                      //     shape: RoundedRectangleBorder(
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //   ),
+                      //   child: const Text("See Location"),
+                      // ),
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: _onBookNow,

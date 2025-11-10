@@ -31,8 +31,9 @@ class DoctorController extends ChangeNotifier {
 
           return Doctorfetchlist(
             uId: doc.id,
+            userType: "Doctor",
             name: data['name'], 
-            imageUrl: data['profileImageUrl'], 
+            profileImageUrl: data['profileImageUrl'], 
             experienceYears: data['experienceYears'], 
             specialization: data['specialization'], 
             clinicName: data['clinicName']

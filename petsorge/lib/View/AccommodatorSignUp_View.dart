@@ -527,6 +527,7 @@ class _AccommodatorsignupViewState extends State<AccommodatorsignupView>
     Accommodator acc = Accommodator(
       accName: name,
       email: email!, 
+      city: city,
       password: password!, 
       // isVerified: : verifired!,
       address: address,

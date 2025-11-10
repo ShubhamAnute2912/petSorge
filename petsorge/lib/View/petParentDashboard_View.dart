@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart'; // ✅ added
 import 'package:provider/provider.dart';
 import 'package:superx/Controller/accommodator_list_controller.dart';
 import 'package:superx/Controller/petParentDashboard_Controller.dart';
 import 'package:superx/Model/fetchAccommodatorList.dart';
+import 'package:superx/Model/petDatabase_model.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/SignUpScreen_Part1_View.dart';
 import 'package:superx/View/accommodator_detail_screen.dart';
@@ -16,6 +19,7 @@ import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/parentNotification_view.dart';
 import 'package:superx/View/searchScreen_View.dart';
 import 'package:superx/View/trainerview_View.dart';
+import 'package:superx/View/vaccineTracker_view.dart';
 
 // --- Color Constants for re-use and clarity ---
 class AppColors {
@@ -115,6 +119,102 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
       }
     }
   }
+
+  Future<List<Pet>> fetchParentPets() async {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) {
+    debugPrint("⚠️ No user logged in");
+    return [];
+  }
+
+  final String authUid = user.uid;
+  final String? userEmail = user.email;
+
+  debugPrint("🔎 Trying to fetch pets for auth UID: $authUid, email: $userEmail");
+
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Helper: check if Parents/<id>/Pets exists and has docs
+  Future<QuerySnapshot<Map<String, dynamic>>> _getPetsFromParentDoc(String parentDocId) {
+    final petsRef = _firestore.collection('Parents').doc(parentDocId).collection('Pets');
+    debugPrint("📂 Attempting path: Parents/$parentDocId/Pets");
+    return petsRef.get();
+  }
+
+  // 1) First try direct document path: Parents/<authUid>/Pets
+  try {
+    final snapshotDirect = await _getPetsFromParentDoc(authUid);
+    debugPrint("📄 Direct path returned ${snapshotDirect.docs.length} docs for Parents/$authUid/Pets");
+    if (snapshotDirect.docs.isNotEmpty) {
+      return snapshotDirect.docs.map((d) => Pet.fromMap(d.data(), d.id)).toList();
+    }
+  } catch (e, st) {
+    debugPrint("❌ Error reading Parents/$authUid/Pets: $e\n$st");
+  }
+
+  // 2) If that failed or empty, try to find a parent doc that contains a field referencing the auth UID
+  //    Common field names: 'authId', 'uid', 'userId', 'parentUid'
+  final possibleUidFields = ['authId', 'uid', 'userId', 'parentUid'];
+  for (final field in possibleUidFields) {
+    try {
+      final q = await _firestore.collection('Parents').where(field, isEqualTo: authUid).limit(1).get();
+      debugPrint("🔎 Query Parents where $field == $authUid → ${q.docs.length} results");
+      if (q.docs.isNotEmpty) {
+        final parentDocId = q.docs.first.id;
+        final snap = await _getPetsFromParentDoc(parentDocId);
+        debugPrint("📄 Found ${snap.docs.length} pets under Parents/$parentDocId/Pets (via $field)");
+        if (snap.docs.isNotEmpty) {
+          return snap.docs.map((d) => Pet.fromMap(d.data(), d.id)).toList();
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error querying Parents by $field: $e\n$st");
+    }
+  }
+
+  // 3) If still empty, try matching by email if available (some apps store user email in parent doc)
+  if (userEmail != null && userEmail.isNotEmpty) {
+    try {
+      final qEmail = await _firestore.collection('Parents').where('email', isEqualTo: userEmail).limit(1).get();
+      debugPrint("🔎 Query Parents where email == $userEmail → ${qEmail.docs.length} results");
+      if (qEmail.docs.isNotEmpty) {
+        final parentDocId = qEmail.docs.first.id;
+        final snap = await _getPetsFromParentDoc(parentDocId);
+        debugPrint("📄 Found ${snap.docs.length} pets under Parents/$parentDocId/Pets (via email)");
+        if (snap.docs.isNotEmpty) {
+          return snap.docs.map((d) => Pet.fromMap(d.data(), d.id)).toList();
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error querying Parents by email: $e\n$st");
+    }
+  }
+
+  // 4) Final fallback: maybe you have a top-level 'Pets' collection and each pet has ownerId field
+  try {
+    final petsTop = await _firestore.collection('Pets').where('ownerId', isEqualTo: authUid).get();
+    debugPrint("🔎 Query top-level Pets where ownerId == $authUid → ${petsTop.docs.length} results");
+    if (petsTop.docs.isNotEmpty) {
+      return petsTop.docs.map((d) => Pet.fromMap(d.data(), d.id)).toList();
+    }
+  } catch (e, st) {
+    debugPrint("❌ Error querying top-level Pets by ownerId: $e\n$st");
+  }
+
+  // 5) Nothing found — log helpful advice
+  debugPrint(
+    "⚠️ No pets found. Checked:\n"
+    "- Parents/$authUid/Pets\n"
+    "- Parents docs where [${possibleUidFields.join(', ')}] == $authUid\n"
+    "- Parents docs where email == $userEmail\n"
+    "- top-level Pets where ownerId == $authUid\n"
+    "If your data uses a different path or field names, update the query accordingly."
+  );
+
+  return [];
+}
+
+
 
   @override
   void initState() {
@@ -271,11 +371,29 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
                       "onTap": () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DoctorViewApp())),
                     },
                     {
-                      "title": "AI Health Assistant",
+                      "title": "Pet Health Monitoring",
                       "icon": Icons.smart_toy_rounded,
                       "color": Color.fromARGB(255, 251, 195, 136),
-                      "subtitle": "AI assistant for quick pet health guidance",
-                      "onTap": () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PetChatScreen())),
+                      "subtitle": "Get Insights about your pets health!",
+                      "onTap": () async {
+                         final pets = await fetchParentPets();
+                           if (pets.isEmpty) {
+                               ScaffoldMessenger.of(context).showSnackBar(
+                                     const SnackBar(content: Text("No pets found. Please add a pet first.")),
+                                         );
+                                             return;
+                                               }
+
+  // For example: just take the first pet
+  final selectedPet = pets.first;
+
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => VaccinationTracker(petId: selectedPet.id!),
+    ),
+  );
+},
+
                     },
                   ];
 

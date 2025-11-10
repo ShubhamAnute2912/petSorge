@@ -175,7 +175,7 @@ class _SearchScreenBodyState extends State<_SearchScreenBody>
     if (controller.isLoading) return const Center(child: CircularProgressIndicator());
     if (list.isEmpty) return _buildPlaceholder("No Doctors found.");
     return _buildCommonList(list, (d) => DoctorDetailScreen(dc: d),
-        (d) => d.name, (d) => d.specialization, (d) => d.imageUrl,
+        (d) => d.name, (d) => d.specialization, (d) => d.profileImageUrl,
         rating: (d) => 4.5, distance: (d) => 2);
   }
 

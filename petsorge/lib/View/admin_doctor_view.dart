@@ -71,68 +71,95 @@ class AdminDoctorListView extends StatelessWidget {
   }
 
   Widget _buildDoctorCard(BuildContext context, DoctorList doctor) {
+    final adminController =
+        Provider.of<AdminController>(context, listen: false);
+
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 3,
-      child: ListTile(
-        leading: CircleAvatar(
-          radius: 28,
-          backgroundImage: doctor.profileImageUrl.isNotEmpty
-              ? NetworkImage(doctor.profileImageUrl)
-              : const AssetImage("assets/new.png") as ImageProvider,
-        ),
-        title: Text(
-          doctor.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AdminDoctorApp.textColor,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: ListTile(
+          leading: CircleAvatar(
+            radius: 28,
+            backgroundImage: doctor.profileImageUrl.isNotEmpty
+                ? NetworkImage(doctor.profileImageUrl)
+                : const AssetImage("assets/new.png") as ImageProvider,
+            onBackgroundImageError: (_, __) {},
           ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              "Specialization: ${doctor.specialization}",
-              style: const TextStyle(color: Colors.grey),
+          title: Text(
+            doctor.name,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: AdminDoctorApp.textColor,
             ),
-            const SizedBox(height: 2),
-            Text(
-              "Experience: ${doctor.experienceYears} years",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              "Registration ID: ${doctor.registrationId}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                const Icon(Icons.star,
-                    color: AdminDoctorApp.primaryColor, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  "${doctor.rating}",
-                  style: const TextStyle(color: Colors.black87),
-                ),
-              ],
-            ),
-          ],
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.delete, color: Colors.redAccent),
-          onPressed: () {
-            _confirmDelete(context, doctor);
-          },
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 4),
+              Text(
+                "Specialization: ${doctor.specialization}",
+                style: const TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                "Experience: ${doctor.experienceYears} years",
+                style: const TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                "Registration ID: ${doctor.registrationId}",
+                style: const TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 2),
+
+              // ✅ Toggle Button for isVerified (boolean)
+              Row(
+                children: [
+                  const Text(
+                    "Verified: ",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                  Switch(
+                    value: doctor.isVerified,
+                    activeColor: AdminDoctorApp.primaryColor,
+                    onChanged: (value) async {
+                      await adminController.toggleDoctorVerification(
+                        doctor.id,
+                        value,
+                      );
+                    },
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(Icons.star,
+                      color: AdminDoctorApp.primaryColor, size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    doctor.rating.isNotEmpty ? doctor.rating : "N/A",
+                    style: const TextStyle(color: Colors.black87),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          trailing: IconButton(
+            icon: const Icon(Icons.delete, color: Colors.redAccent),
+            onPressed: () {
+              _confirmDelete(context, doctor);
+            },
+          ),
         ),
       ),
     );
   }
 
-  // Uncomment if you want delete confirmation:
-  
   void _confirmDelete(BuildContext context, DoctorList doctor) {
     showDialog(
       context: context,
@@ -157,5 +184,4 @@ class AdminDoctorListView extends StatelessWidget {
       ),
     );
   }
-  
 }

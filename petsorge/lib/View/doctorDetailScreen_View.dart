@@ -153,7 +153,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.network(
-                          doctor.imageUrl,
+                          doctor.profileImageUrl,
                           height: 180,
                           width: double.infinity,
                           fit: BoxFit.cover,
