@@ -11,7 +11,7 @@ class TrainerViewApp extends StatelessWidget {
   static const Color primaryColor = Color(0xFFF7B267);
   static const Color backgroundColor = Color(0xFFFFF8F0);
   static const Color secondaryColor = Color(0xFFDAB49D);
-  static const Color backBottomColor = const Color(0xFFFFEBD2);
+  static const Color backBottomColor = Color(0xFFFFEBD2);
   static const Color textColor = Color(0xFF3A3A3A);
 
   const TrainerViewApp({super.key});
@@ -37,13 +37,34 @@ class TrainerViewApp extends StatelessWidget {
   }
 }
 
-class TrainerListScreen extends StatelessWidget {
+class TrainerListScreen extends StatefulWidget {
   const TrainerListScreen({super.key});
-  static const Color backBottomColor = const Color(0xFFFFEBD2);
+  static const Color backBottomColor = Color(0xFFFFEBD2);
+
+  @override
+  State<TrainerListScreen> createState() => _TrainerListScreenState();
+}
+
+class _TrainerListScreenState extends State<TrainerListScreen> {
+  String? selectedCity;
 
   @override
   Widget build(BuildContext context) {
     final controller = Provider.of<TrainerListController>(context);
+
+    // ✅ Extract unique list of cities
+    final List<String> cities = controller.trainers
+        .map((t) => t.city.trim())
+        .where((city) => city.isNotEmpty)
+        .toSet()
+        .toList();
+
+    // ✅ Filter trainers based on city
+    final filteredList = (selectedCity == null || selectedCity!.isEmpty)
+        ? controller.trainers
+        : controller.trainers
+            .where((t) => t.city.toLowerCase() == selectedCity!.toLowerCase())
+            .toList();
 
     return Scaffold(
       backgroundColor: TrainerViewApp.backgroundColor,
@@ -58,8 +79,7 @@ class TrainerListScreen extends StatelessWidget {
           ],
         ),
         child: BottomNavigationBar(
-          backgroundColor: backBottomColor,
-          
+          backgroundColor: TrainerListScreen.backBottomColor,
           type: BottomNavigationBarType.fixed,
           currentIndex: controller.selectedIndex,
           onTap: controller.onBottomNavTap,
@@ -85,8 +105,7 @@ class TrainerListScreen extends StatelessWidget {
                 icon: const Icon(Icons.notifications_rounded),
                 onPressed: () {
                   Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) =>
-                          const NotificationScreen()));
+                      builder: (context) => const NotificationScreen()));
                 },
               ),
               label: 'Notifications',
@@ -130,27 +149,47 @@ class TrainerListScreen extends StatelessWidget {
                       ),
                     ),
                     Icon(Icons.pets,
-                        size: 48,
-                        color: Colors.white.withOpacity(0.6)),
+                        size: 48, color: Colors.white.withOpacity(0.6)),
                   ],
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              // Search
-              TextField(
-                onSubmitted: controller.onSearch,
-                decoration: InputDecoration(
-                  hintText: "Search trainers...",
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  prefixIcon: const Icon(Icons.search,
-                      color: TrainerViewApp.secondaryColor),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+              // ✅ Filter Dropdown (replaces search bar)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedCity,
+                    hint: const Text(
+                      "Apply Filter - Select City",
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    isExpanded: true,
+                    icon: const Icon(Icons.arrow_drop_down,
+                        color: TrainerViewApp.secondaryColor),
+                    items: [
+                      const DropdownMenuItem<String>(
+                        value: '',
+                        child: Text("All Cities"),
+                      ),
+                      ...cities.map((city) => DropdownMenuItem<String>(
+                            value: city,
+                            child: Text(city),
+                          )),
+                    ],
+                    onChanged: (value) {
+                      setState(() {
+                        selectedCity = value!.isEmpty ? null : value;
+                      });
+                    },
                   ),
                 ),
               ),
@@ -162,7 +201,7 @@ class TrainerListScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   Text(
-                    "Nearby Trainers",
+                    "Available Trainers",
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -177,7 +216,7 @@ class TrainerListScreen extends StatelessWidget {
               Expanded(
                 child: controller.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : controller.trainers.isEmpty
+                    : filteredList.isEmpty
                         ? const Center(
                             child: Text(
                               "No trainers found.",
@@ -187,9 +226,9 @@ class TrainerListScreen extends StatelessWidget {
                             ),
                           )
                         : ListView.builder(
-                            itemCount: controller.trainers.length,
+                            itemCount: filteredList.length,
                             itemBuilder: (context, index) {
-                              final trainer = controller.trainers[index];
+                              final trainer = filteredList[index];
                               return _trainerCard(context, trainer);
                             },
                           ),
@@ -232,8 +271,8 @@ class TrainerListScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(trainer.specialty,
-                  style: const TextStyle(
-                      color: TrainerViewApp.secondaryColor)),
+                  style:
+                      const TextStyle(color: TrainerViewApp.secondaryColor)),
               const SizedBox(height: 4),
               Row(
                 children: [
@@ -241,14 +280,14 @@ class TrainerListScreen extends StatelessWidget {
                       color: TrainerViewApp.primaryColor, size: 16),
                   const SizedBox(width: 4),
                   Text("${trainer.rating}",
-                      style: const TextStyle(
-                          color: TrainerViewApp.textColor)),
+                      style:
+                          const TextStyle(color: TrainerViewApp.textColor)),
                   const SizedBox(width: 16),
                   const Icon(Icons.location_on, color: Colors.grey, size: 16),
                   const SizedBox(width: 4),
-                  Text("${trainer.distance} km",
-                      style: const TextStyle(
-                          color: TrainerViewApp.textColor)),
+                  Text("${trainer.city}",
+                      style:
+                          const TextStyle(color: TrainerViewApp.textColor)),
                 ],
               ),
             ],

@@ -11,12 +11,11 @@ class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
  void navigateToScreen(BuildContext context) {
-    Future.delayed(Duration(seconds: 5), () async {
+    Future.delayed(Duration(seconds: 7), () async {
       UserController userControllerObj = UserController();
         await userControllerObj.getSharedPrefData();
           log("IS USER LOOGED IN: ${userControllerObj.isUserLoggedIn}");
-              if (userControllerObj.isUserLoggedIn) {
-//HOME SCREEN
+              if (userControllerObj.isUserLoggedIn){
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
                 builder: (context) {
@@ -49,8 +48,9 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Image.asset("assets/logo.png"),
             
-            Text("PET SORGE",style: GoogleFonts.oswald(fontSize: 60,fontWeight: FontWeight.bold),)
+            // Text("PET SORGE",style: GoogleFonts.oswald(fontSize: 60,fontWeight: FontWeight.bold),)
           ],
         ),
       )

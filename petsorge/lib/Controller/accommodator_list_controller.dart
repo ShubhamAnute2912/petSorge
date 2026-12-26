@@ -32,11 +32,12 @@ class AccommodatorListController extends ChangeNotifier {
       accommodators = snapshot.docs.map((doc){        
         final data = doc.data();
         return fetchAccommodatorList(
+          city: data['city']?.toString() ?? '',
           isVerified: data['isVerified'],
           uId: doc.id,          
           availableDays:daysOfWeek,
           availableTimes: List<String>.from(data['availableTimeSlots']),
-          name: data['accName'],
+          name: data['name'],
           experienceYears: data['experience'],
           type: data['availableServices'],
           imageUrl: data['profileImageUrl'],

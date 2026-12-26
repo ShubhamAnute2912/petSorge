@@ -8,10 +8,12 @@ class fetchTrainerList {
   final String experienceYears;
   final String uId;
   final String price;
+  final String city;
   final String profileImageUrl;
 
   fetchTrainerList({
     required this.userType,
+    required this.city,
     required this.name,
     required this.uId,
     required this.specialty,

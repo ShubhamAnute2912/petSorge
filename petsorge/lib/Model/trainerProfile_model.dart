@@ -1,25 +1,47 @@
 class TrainerProfileModel {
   String name;
   String email;
-  String phone;
-  String address;
-  String trainingType;
-  String experience;
+  String? address;
+  // int experience;
   String sessionCharge;
   String availabilityDays;
   String about;
-  String img;
+  String profileImage;
+  String uid;
+  // String certificate;
+  // String city;
+  // String expertiseArea;
+  // int price;
+  // String state;
 
-  TrainerProfileModel({
+
+  TrainerProfileModel ({
     required this.name,
     required this.email,
-    required this.phone,
-    required this.address,
-    required this.trainingType,
-    required this.experience,
+    required this.uid,
+    this.address,
+    // required this.experience,
     required this.sessionCharge,
     required this.availabilityDays,
     required this.about,
-    required this.img
+    required this.profileImage,
+    // required this.certificate,
+    // required this.city,
+    // required this.expertiseArea,
+    // required this.price,
+    // required this.state
   });
+
+  Map<String, dynamic> toMap() {
+  return {
+    'name': name,
+    'email': email,
+    'uid': uid,
+    'address': address,
+    'sessionCharge': sessionCharge,
+    'availabilityDays': availabilityDays,
+    'about': about,
+    'profileImageUrl': profileImage,
+  };
+}
 }

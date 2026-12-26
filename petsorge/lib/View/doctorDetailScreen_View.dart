@@ -14,8 +14,10 @@ import 'package:superx/View/doctorview_View.dart';
 
 class DoctorDetailScreen extends StatefulWidget {
 
+  static String docName = _DoctorDetailScreenState.docName!;
+
   final Doctorfetchlist dc;
-  const DoctorDetailScreen({super.key, required this.dc});
+   DoctorDetailScreen({super.key, required this.dc});
 
   @override
   State<DoctorDetailScreen> createState() => _DoctorDetailScreenState();
@@ -28,6 +30,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
   static const Color textColor = Color(0xFF3A3A3A);
 
   DateTime selectedDate = DateTime.now();
+  
   String? selectedDay;
   String? selectedTime;
 
@@ -99,10 +102,13 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
   }
 
    static String? doctorId;
+   static String? docName ;
 
   @override
   Widget build(BuildContext context) {
     final doctor = widget.dc;
+    docName=doctor.name;
+
    doctorId=doctor.uId;
     final formattedDate = DateFormat('MMMM, yyyy').format(selectedDate);
 
@@ -147,7 +153,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.network(
-                          doctor.imageUrl,
+                          doctor.profileImageUrl,
                           height: 180,
                           width: double.infinity,
                           fit: BoxFit.cover,

@@ -24,7 +24,7 @@ class Parent{
       "state": state,
       "city": city,
       "userType":userType,
-      "parentProfileImage":parentProfileImage,
+      "profileImageUrl":parentProfileImage,
     };}
 
 }

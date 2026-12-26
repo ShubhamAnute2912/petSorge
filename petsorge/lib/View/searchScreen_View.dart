@@ -157,19 +157,25 @@ class _SearchScreenBodyState extends State<_SearchScreenBody>
 
   // 🐕 Trainers
   Widget _buildTrainerList(List<fetchTrainerList> list, TrainerListController controller) {
-    if (controller.isLoading) return const Center(child: CircularProgressIndicator());
-    if (list.isEmpty) return _buildPlaceholder("No Trainers found.");
-    return _buildCommonList(list, (t) => TrainerDetailScreen(trainer: t),
-        (t) => t.name, (t) => t.specialty, (t) => t.price,
-        rating: (t) => t.rating, distance: (t) => t.distance);
-  }
+  if (controller.isLoading) return const Center(child: CircularProgressIndicator());
+  if (list.isEmpty) return _buildPlaceholder("No Trainers found.");
+  return _buildCommonList(
+    list,
+    (t) => TrainerDetailScreen(trainer: t),
+    (t) => t.name,
+    (t) => t.specialty,
+    (t) => t.profileImageUrl, // ✅ FIXED — correct image field
+    rating: (t) => t.rating,
+    distance: (t) => t.distance,
+  );
+}
 
   // 🩺 Doctors
   Widget _buildDoctorList(List<Doctorfetchlist> list, DoctorController controller) {
     if (controller.isLoading) return const Center(child: CircularProgressIndicator());
     if (list.isEmpty) return _buildPlaceholder("No Doctors found.");
     return _buildCommonList(list, (d) => DoctorDetailScreen(dc: d),
-        (d) => d.name, (d) => d.specialization, (d) => d.imageUrl,
+        (d) => d.name, (d) => d.specialization, (d) => d.profileImageUrl,
         rating: (d) => 4.5, distance: (d) => 2);
   }
 

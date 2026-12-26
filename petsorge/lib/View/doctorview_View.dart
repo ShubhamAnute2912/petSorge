@@ -212,7 +212,7 @@ class MultiDoctor extends StatelessWidget{
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         elevation: 2,
         child: ListTile(
-          leading: CircleAvatar(radius: 28, backgroundImage: NetworkImage(doc.imageUrl)),
+          leading: CircleAvatar(radius: 28, backgroundImage: NetworkImage(doc.profileImageUrl)),
           title: Text(doc.name,
               style: const TextStyle(
                   fontWeight: FontWeight.bold,

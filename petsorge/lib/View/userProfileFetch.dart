@@ -103,16 +103,16 @@ class FetchuserProfile {
 var doc = udocs.docs.first;
  log("USER DATA :- ${doc["name"]}");
  log("USER DATA :- ${doc["address"]}");
- log("USER DATA :- ${doc["profileImage"]}");
+ log("USER DATA :- ${doc["profileImageUrl"]}");
 
 
     Userprofile userprofile = Userprofile(
+      email: doc['email'],
+      uid: doc.id,
       name: doc["name"],
       address: doc["address"],
-      profileImage: doc["profileImage"],
-      userType: doc["userType"]
-      
-   
+      profileImage: doc["profileImageUrl"],
+      userType: doc["userType"]  
     );
   userData.clear();
    userData.add(userprofile);

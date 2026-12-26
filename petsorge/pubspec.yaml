@@ -39,6 +39,7 @@ flutter:
   assets:
    - assets/new2.png
    - assets/new.png
+   - assets/logo.png
    - assets/new3.png
    - assets/new4.png
    - assets/pet_care.png

@@ -7,6 +7,7 @@ import 'package:superx/View/accommodator_detail_screen.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/PetParentProfilePage_View.dart';
+import 'package:superx/View/searchScreen_View.dart';
 
 class AccommodatorViewApp extends StatelessWidget {
   static const Color primaryColor = Color(0xFFF7B267);
@@ -18,8 +19,6 @@ class AccommodatorViewApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-   // final acc = Provider.of<AccommodatorListController>(context);
     return MaterialApp(
       title: 'Accommodator Finder',
       debugShowCheckedModeBanner: false,
@@ -39,12 +38,33 @@ class AccommodatorViewApp extends StatelessWidget {
   }
 }
 
-class AccommodatorListScreen extends StatelessWidget {
+class AccommodatorListScreen extends StatefulWidget {
   const AccommodatorListScreen({super.key});
+
+  @override
+  State<AccommodatorListScreen> createState() => _AccommodatorListScreenState();
+}
+
+class _AccommodatorListScreenState extends State<AccommodatorListScreen> {
+  String? selectedCity;
 
   @override
   Widget build(BuildContext context) {
     final controller = Provider.of<AccommodatorListController>(context);
+
+    // Generate a unique list of cities from the accommodators
+    final List<String> cities = controller.accommodators
+        .map((acc) => acc.city.trim())
+        .where((city) => city.isNotEmpty)
+        .toSet()
+        .toList();
+
+    // Filter accommodators based on selected city
+    final filteredList = (selectedCity == null || selectedCity!.isEmpty)
+        ? controller.accommodators
+        : controller.accommodators
+            .where((acc) => acc.city.toLowerCase() == selectedCity!.toLowerCase())
+            .toList();
 
     return Scaffold(
       backgroundColor: AccommodatorViewApp.backgroundColor,
@@ -65,8 +85,14 @@ class AccommodatorListScreen extends StatelessWidget {
             ),
             label: 'Home',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.search_rounded),
+           BottomNavigationBarItem(
+            icon: IconButton(
+              icon: Icon(Icons.search_outlined),
+              onPressed: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => const SearchScreen()));
+              },
+            ),
             label: 'Search',
           ),
           BottomNavigationBarItem(
@@ -74,8 +100,7 @@ class AccommodatorListScreen extends StatelessWidget {
               icon: const Icon(Icons.notifications_rounded),
               onPressed: () {
                 Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) =>
-                        const NotificationScreen()));
+                    builder: (context) => const NotificationScreen()));
               },
             ),
             label: 'Notifications',
@@ -118,27 +143,47 @@ class AccommodatorListScreen extends StatelessWidget {
                       ),
                     ),
                     Icon(Icons.pets,
-                        size: 48,
-                        color: Colors.white.withOpacity(0.6)),
+                        size: 48, color: Colors.white.withOpacity(0.6)),
                   ],
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              // Search
-              TextField(
-                onSubmitted: controller.onSearch,
-                decoration: InputDecoration(
-                  hintText: "Search accommodators...",
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  prefixIcon: const Icon(Icons.search,
-                      color: AccommodatorViewApp.secondaryColor),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+              // ✅ Apply Filter Dropdown
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedCity,
+                    hint: const Text(
+                      "Apply Filter - Select City",
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    isExpanded: true,
+                    icon: const Icon(Icons.arrow_drop_down,
+                        color: AccommodatorViewApp.secondaryColor),
+                    items: [
+                      const DropdownMenuItem<String>(
+                        value: '',
+                        child: Text("All Cities"),
+                      ),
+                      ...cities.map((city) => DropdownMenuItem<String>(
+                            value: city,
+                            child: Text(city),
+                          )),
+                    ],
+                    onChanged: (value) {
+                      setState(() {
+                        selectedCity = value!.isEmpty ? null : value;
+                      });
+                    },
                   ),
                 ),
               ),
@@ -150,7 +195,7 @@ class AccommodatorListScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   Text(
-                    "Nearby Accommodators",
+                    "Available Accommodators",
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -165,7 +210,7 @@ class AccommodatorListScreen extends StatelessWidget {
               Expanded(
                 child: controller.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : controller.accommodators.isEmpty
+                    : filteredList.isEmpty
                         ? const Center(
                             child: Text(
                               "No accommodators found.",
@@ -175,9 +220,9 @@ class AccommodatorListScreen extends StatelessWidget {
                             ),
                           )
                         : ListView.builder(
-                            itemCount: controller.accommodators.length,
+                            itemCount: filteredList.length,
                             itemBuilder: (context, index) {
-                              final acc = controller.accommodators[index];
+                              final acc = filteredList[index];
                               return _accommodatorCard(context, acc);
                             },
                           ),
@@ -189,8 +234,6 @@ class AccommodatorListScreen extends StatelessWidget {
     );
   }
 
-  
-  
   Widget _accommodatorCard(BuildContext context, fetchAccommodatorList acc) {
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -221,7 +264,10 @@ class AccommodatorListScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 5),
-              (acc.isVerified)?Icon(Icons.verified_rounded,color: Colors.blue,size:17):Text(""),
+              (acc.isVerified)
+                  ? const Icon(Icons.verified_rounded,
+                      color: Colors.blue, size: 17)
+                  : const SizedBox(),
             ],
           ),
           subtitle: Column(
@@ -242,10 +288,9 @@ class AccommodatorListScreen extends StatelessWidget {
                   const SizedBox(width: 16),
                   const Icon(Icons.location_on, color: Colors.grey, size: 16),
                   const SizedBox(width: 4),
-                  Text("${acc.distance} km",
+                  Text("${acc.city}",
                       style: const TextStyle(
                           color: AccommodatorViewApp.textColor)),
-                       
                 ],
               ),
             ],
@@ -254,6 +299,4 @@ class AccommodatorListScreen extends StatelessWidget {
       ),
     );
   }
-
-
 }

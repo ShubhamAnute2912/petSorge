@@ -219,6 +219,9 @@ import 'package:superx/View/PetParentProfilePage_View.dart';
 import 'package:superx/View/petParentDashboard_View.dart';
 import 'package:superx/View/schedulTrainer_view.dart';
 import 'package:superx/View/schedule_view.dart';
+import 'package:superx/View/searchScreen_View.dart';
+import 'package:superx/View/trainerNotification.dart';
+import 'package:superx/View/trainerProfile_view.dart';
 import '../Controller/DoctorHomeScreen_Controller.dart';
 import 'package:superx/View/notificationScreen_View.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -237,7 +240,7 @@ class trainerHomeScreenPage extends StatelessWidget {
             backgroundColor: DoctorHomeController.backgroundColor,
             appBar: AppBar(
               title: const Text(
-                "Trainer Dashboard",
+                "Welcome, Trainer",
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 20,
@@ -265,7 +268,7 @@ class trainerHomeScreenPage extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            "Welcome, Dr. Smith 👋\nManage your appointments efficiently.",
+                            "Manage your appointments efficiently.",
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -406,7 +409,8 @@ class trainerHomeScreenPage extends StatelessWidget {
                 BottomNavigationBarItem(
                   icon: IconButton(
                     icon: const Icon(Icons.search_rounded),
-                    onPressed: () {},
+                    onPressed: () {Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) =>  SearchScreen()));},
                   ),
                   label: 'Search',
                 ),
@@ -415,7 +419,7 @@ class trainerHomeScreenPage extends StatelessWidget {
                     icon: const Icon(Icons.notifications_rounded),
                     onPressed: () {
                       Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => NotificationScreen()));
+                          builder: (context) => NotificationScreenT()));
                     },
                   ),
                   label: 'Notifications',
@@ -425,7 +429,7 @@ class trainerHomeScreenPage extends StatelessWidget {
                     icon: const Icon(Icons.person_rounded),
                     onPressed: () {
                       Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => PetParentProfilePage()));
+                          builder: (context) => TrainerProfileView()));
                     },
                   ),
                   label: 'Profile',

@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+//doctor noti
+
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
 
@@ -33,7 +35,7 @@ class _TrainerNotificationScreenState extends State<NotificationScreen> {
     String email = FirebaseAuth.instance.currentUser!.email!;
 
     final snap = await FirebaseFirestore.instance
-        .collection('Trainers') // ✅ Changed
+        .collection('Doctors') // ✅ Changed
         .where('email', isEqualTo: email)
         .get();
 
@@ -57,7 +59,7 @@ class _TrainerNotificationScreenState extends State<NotificationScreen> {
       var data = doc.data();
       notifications.add({
         "id": doc.id,
-        "title": "Training Appointment",
+        "title": "Doctor Appointment",
         "name":data["name"],
         "appointmentType":data["appType"],
         "petBreed": data['petBreed'] ?? "Unknown Pet",

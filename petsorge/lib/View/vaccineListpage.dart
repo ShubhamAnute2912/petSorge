@@ -102,4 +102,8 @@ class VaccineListPage extends StatelessWidget {
       ),
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 3b80193465eb74ae7a4d5e03e16e4fc770ecbf5a
