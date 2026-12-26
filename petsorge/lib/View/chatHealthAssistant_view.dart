@@ -22,7 +22,7 @@ class _PetChatScreenState extends State<PetChatScreen> {
   @override
   void initState() {
     super.initState();
-    final chatModel = ChatModel(apiKey: "AIzaSyAjuM9UnIoshWxKEgu9LKG4QP7KVlYpwrM"); // Replace with your API key
+    final chatModel = ChatModel(apiKey: "add your key"); // Replace with your API key
     _controller = ChatController(model: chatModel);
   }
 

@@ -5,14 +5,7 @@ import 'package:superx/View/SplashScreen_View.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
-    
-    options:FirebaseOptions(
-      apiKey:"AIzaSyAgt7XBZLHjRMIp-eAVkzl0TdHsAwwXlxg" ,
-      appId:"1:706941855915:android:754a5288a3a39cc19cafee" ,
-      messagingSenderId: "706941855915",
-      projectId:"flutter-72ad6", 
-      storageBucket: "flutter-72ad6.firebasestorage.app"   
-    ),  
+ //use ur firebase api key
   );
    runApp(const MainApp());
 }

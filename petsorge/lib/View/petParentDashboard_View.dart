@@ -15,6 +15,7 @@ import 'package:superx/View/notificationScreen_View.dart';
 import 'package:superx/View/parentNotification_view.dart';
 import 'package:superx/View/searchScreen_View.dart';
 import 'package:superx/View/trainerview_View.dart';
+import 'package:superx/View/vaccineTracker_view.dart';
 
 class PetParentHomeScreen extends StatefulWidget {
   const PetParentHomeScreen({super.key});
@@ -163,6 +164,9 @@ class _PetParentHomeContentState extends State<_PetParentHomeContent> {
             ),
 
             const SizedBox(height: 10),
+            FloatingActionButton(onPressed: (){
+              Navigator.of(context).push(MaterialPageRoute(builder: (context)=>VaccinationTracker(petId: "RFFPDRtdhdkLW5RPvnld",)));
+            }),
 
             SizedBox(
               height: 110,
